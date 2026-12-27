@@ -1,5 +1,6 @@
 import './styles.css';
 import { getAlerts, getArrivals, getBoard, getMeta, getRoute, getRoutes, getStops, getVehicles } from './api.js';
+import { CHURCH } from './church.js';
 import { esc, inkOn, routeName } from './format.js';
 import { getLang, setLang, t } from './i18n.js';
 import { createMap } from './map.js';
@@ -17,10 +18,11 @@ const now = () => Math.floor(Date.now() / 1000);
 const state = { stops: [], byId: new Map(), colors: new Map(), meta: null, alerts: null, route: null, visit: 0, refresh: null, popup: null, busRequest: 0, findNearby: false };
 const map = createMap($('#map'), {
   onStop: openStopPopup,
+  churchPopup,
   onRoute: (id) => { location.hash = `#/route/${id}`; },
 });
 
-const sheet = createSheet({ main: $('main'), handle: $('#sheetHandle'), onResize: () => map.resize() });
+const sheet = createSheet({ main: $('main'), handle: $('#sheetHandle'), toggle: $('#panelToggle'), close: $('#panelClose'), onResize: () => map.resize() });
 
 /* ---------- 저장 (비공개 모드 등에서 막혀도 화면은 동작) ---------- */
 function load(key, fallback) {
@@ -70,6 +72,9 @@ function showHome() {
   });
 }
 
+const nearestStops = (from, count) => state.stops.map((s) => ({ s, d: distance(from, [s.lat, s.lon]) })).sort((a, b) => a.d - b.d).slice(0, count);
+const distanceText = (d) => (d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`);
+
 function findNearby() {
   const visit = state.visit;
   const results = $('#results');
@@ -79,11 +84,11 @@ function findNearby() {
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     if (visit !== state.visit) return;
     const me = [coords.latitude, coords.longitude];
-    const near = state.stops.map((s) => ({ s, d: distance(me, [s.lat, s.lon]) })).sort((a, b) => a.d - b.d).slice(0, 10);
+    const near = nearestStops(me, 10);
     if (near[0].d > 20_000) { results.innerHTML = `<p class="note">${t('geoFar')}</p>`; return; }
     sheet.revealMap();
     map.showMe(me);
-    results.innerHTML = `<h2>${t('nearbyHeading')}</h2><ul class="list">${near.map(({ s, d }) => stopRow(s, d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`)).join('')}</ul>`;
+    results.innerHTML = `<h2>${t('nearbyHeading')}</h2><ul class="list">${near.map(({ s, d }) => stopRow(s, distanceText(d))).join('')}</ul>`;
   }, (error) => {
     if (visit !== state.visit) return;
     results.innerHTML = `<p class="note error">${t(error.code === 1 ? 'geoDenied' : 'geoFailed')}</p>`;
@@ -126,6 +131,14 @@ async function loadArrivals(id, route = null) {
   return { live, items: route ? items.filter((i) => i.route === route) : items };
 }
 const freshnessText = (live) => (live ? t('liveAsOf', formatClock(live.timestamp)) : t('liveStale'));
+
+/* ---------- 성당 ---------- */
+function churchPopup() {
+  const near = nearestStops([CHURCH.lat, CHURCH.lon], 2);
+  return `<strong class="popup-title">${esc(t('churchFull'))}</strong><small>${esc(CHURCH.address)}</small>
+    <h2>${t('churchStops')}</h2><ul class="list">${near.map(({ s, d }) => stopRow(s, distanceText(d))).join('')}</ul>
+    <a href="${CHURCH.url}" target="_blank" rel="noreferrer">${t('churchSite')} ↗</a>`;
+}
 
 /* ---------- 지도에서 누른 정류장 ---------- */
 function openStopPopup(stop) {
@@ -264,9 +277,10 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.i18nLabel)); });
   const other = getLang() === 'ko' ? 'en' : 'ko';
-  $('#language').textContent = other === 'en' ? 'EN' : '한국어';
+  $('#language').textContent = other.toUpperCase();
   $('#language').lang = other;
   sheet.relabel();
+  map.relabel();
   if (state.meta && serviceDate(now()) > state.meta.end) {
     $('#notice').hidden = false;
     $('#notice').textContent = t('scheduleExpired', formatDate(state.meta.end));
@@ -312,6 +326,12 @@ document.addEventListener('click', (event) => {
   if (!bus) return;
   sheet.revealMap();
   map.followBus(bus);
+});
+// 이미 열린 메뉴를 다시 눌러도(주소가 그대로라도) 숨긴 창이 열리게 합니다.
+$('nav').addEventListener('click', (event) => { if (event.target.closest('a')) sheet.revealList(); });
+$('#showChurch').addEventListener('click', () => {
+  sheet.revealMap();
+  map.showChurch();
 });
 $('#locate').addEventListener('click', () => {
   if (!state.meta) return;

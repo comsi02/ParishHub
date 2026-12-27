@@ -26,15 +26,18 @@
     <main>
       <div class="map-area">
         <div id="map" role="region" data-i18n-label="mapLabel"></div>
+        <button id="panelToggle" type="button" aria-expanded="true" aria-controls="panel"><svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 3 10l6 7"/></svg><span data-i18n="showPanel"></span></button>
+        <button id="showChurch" type="button" data-i18n-label="showChurch"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v7M9.500 4.500h5M12 9l7 5.500V21H5v-6.500ZM10 21v-3.500a2 2 0 0 1 4 0V21"/></svg></button>
         <button id="locate" type="button" data-i18n-label="nearby"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
         <p id="mapStatus" role="status"></p>
       </div>
       <button id="sheetHandle" type="button"></button>
-      <section class="panel">
+      <section class="panel" id="panel">
         <nav data-i18n-label="menu">
           <a href="#/" data-pages=" stop" data-i18n="tabStops"></a>
           <a href="#/routes" data-pages="routes route" data-i18n="tabRoutes"></a>
           <a href="#/alerts" data-pages="alerts" data-i18n="tabAlerts"></a>
+          <button id="panelClose" type="button" data-i18n-label="hidePanel" aria-controls="panel"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
         </nav>
         <p id="notice" class="note error" hidden></p>
         <div id="view"><p class="note" data-i18n="scheduleLoading"></p></div>

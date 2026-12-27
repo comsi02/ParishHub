@@ -9,7 +9,9 @@
 
 화면 문구는 `src/i18n.js`에 있습니다. 처음에는 브라우저 언어를 따르고(한국어가 아니면 영어), 오른쪽 위 버튼으로 바꾸면 선택을 기억합니다. 정류장 이름, 행선지, 공지 본문은 LTC가 제공하는 영어 그대로입니다.
 
-휴대폰에서는 손잡이를 끌어 지도와 목록의 비율을 바꿀 수 있고, 홈 화면에 추가하면 앱처럼 열립니다.
+런던 한인성당(258 Clarke Rd)은 지도에 항상 표시됩니다. 위치와 그림은 `src/church.js`에 있습니다. 런던시 경계(`src/london-boundary.json`)는 OpenStreetMap 자료입니다.
+
+정보창은 ✕ 버튼으로 닫고 지도 위 버튼으로 다시 열 수 있습니다. 휴대폰에서는 손잡이를 끌어 지도와 목록의 비율을 바꾸거나 지도만 볼 수 있고, 홈 화면에 추가하면 앱처럼 열립니다.
 
 ## 로컬 실행
 
@@ -40,11 +42,12 @@ npm test
 
 ## 배포
 
+Firebase 프로젝트는 `parish-hub-ltc`, 주소는 https://parish-hub-ltc.web.app 입니다. Node 22 이상과 그 버전에 설치한 Firebase CLI(`npm install -g firebase-tools`)가 필요합니다.
+
 Cloud Functions에서 외부 주소를 호출하므로 Firebase Blaze 요금제가 필요합니다.
 
 ```bash
 (cd functions && npm install)
-firebase use --add   # 최초 한 번, Firebase 프로젝트 연결
 npm run deploy
 ```
 

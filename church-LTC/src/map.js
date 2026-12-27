@@ -1,12 +1,17 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { addBasemap } from './basemap.js';
+import boundary from './london-boundary.json';
+import { CHURCH, churchIcon } from './church.js';
 import { esc, inkOn, routeName } from './format.js';
 import { t } from './i18n.js';
 import { delayText, distance } from './schedule.js';
+import { StopMarker, selectedStopIcon, stopStyle } from './stop-marker.js';
 
 const LONDON = [42.9849, -81.2453];
 const STOP_ZOOM = 14;
+/** 이 단계까지 축소하면 도시 전체를 보는 것으로 보고 버스를 작게 그립니다. */
+const FAR_ZOOM = 12;
 /** 새 위치를 받으면 다음 갱신 때까지 이 시간에 걸쳐 옮깁니다. */
 const GLIDE_MS = 10_000;
 /** 이보다 멀리 떨어지면 이동이 아니라 위치 보정으로 보고 바로 옮깁니다. */
@@ -22,19 +27,49 @@ function headingStyle(bearing) {
   return `transform:translate(${(x * reach).toFixed(1)}px,${(y * reach).toFixed(1)}px) rotate(${degrees}deg)`;
 }
 
-export function createMap(element, { onStop, onRoute }) {
+/** 런던시 경계(OpenStreetMap relation 7485368). 바깥을 덮고 경계선을 그려 시내를 도드라지게 합니다. */
+function drawBoundary(map) {
+  const pane = map.createPane('city'); // 배경 지도 위, 노선·정류장·버스 아래
+  pane.style.zIndex = 300;
+  pane.style.pointerEvents = 'none';
+  const renderer = L.svg({ pane: 'city', padding: 0.5 });
+  const options = { renderer, pane: 'city', interactive: false, smoothFactor: 0.5 };
+  const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+  L.polygon([world, boundary], { ...options, stroke: false, className: 'city-outside', fillOpacity: 1 }).addTo(map);
+  L.polygon(boundary, { ...options, fill: false, weight: 7, className: 'city-glow' }).addTo(map);
+  L.polygon(boundary, { ...options, fill: false, weight: 3, className: 'city-line' }).addTo(map);
+}
+
+export function createMap(element, { onStop, onRoute, churchPopup }) {
   const map = L.map(element, { zoomControl: false, maxZoom: 19 }).setView(LONDON, 14);
   L.control.zoom({ position: 'topright' }).addTo(map);
   const basemap = addBasemap(map, document.documentElement.dataset.theme === 'dark');
   const touch = matchMedia('(pointer: coarse)').matches;
   const renderer = L.canvas({ tolerance: touch ? 14 : 8 });
+  drawBoundary(map);
   const pathLayer = L.layerGroup().addTo(map);
   const stopLayer = L.layerGroup().addTo(map);
   const busLayer = L.layerGroup().addTo(map);
   const focusLayer = L.layerGroup().addTo(map);
+  const churchName = () => esc(t('church'));
+  const church = L.marker([CHURCH.lat, CHURCH.lon], { icon: churchIcon(), zIndexOffset: 400, alt: CHURCH.address })
+    .bindTooltip(churchName, { permanent: true, direction: 'bottom', offset: [0, 2], className: 'church-label' })
+    .bindPopup(churchPopup, { minWidth: 220, maxWidth: 280, className: 'stop-popup', autoPanPaddingTopLeft: [10, 20] })
+    .addTo(map);
+  // 지도가 작으면 팝업 안에서 스크롤합니다.
+  const fitChurchPopup = () => Object.assign(church.getPopup().options, { maxHeight: Math.max(140, element.clientHeight - 80), maxWidth: Math.min(280, element.clientWidth - 70) });
+  fitChurchPopup();
+  map.on('resize', fitChurchPopup);
+  const adaptToZoom = () => {
+    const far = map.getZoom() <= FAR_ZOOM;
+    element.classList.toggle('is-far', far);
+    church.setZIndexOffset(far ? 2000 : 400);
+  };
+  map.on('zoomend', adaptToZoom);
   const buses = new Map();
   let stops = [];
   let routeStops = null;
+  let selected = null;
   let following = null;
   let zooming = false;
   let lastFrame = 0;
@@ -45,10 +80,11 @@ export function createMap(element, { onStop, onRoute }) {
     stopLayer.clearLayers();
     if (!routeStops && map.getZoom() < STOP_ZOOM) return;
     const bounds = map.getBounds().pad(0.2);
-    const radius = map.getZoom() < 15 ? 4 : 6;
-    for (const stop of routeStops || stops) {
-      if (!bounds.contains([stop.lat, stop.lon])) continue;
-      const marker = L.circleMarker([stop.lat, stop.lon], { renderer, radius, weight: 2, color: '#123a63', fillColor: '#fff', fillOpacity: 1 })
+    const style = { ...stopStyle(map.getZoom()), dark: document.documentElement.dataset.theme === 'dark' };
+    // 북쪽부터 그려야 남쪽 표지판이 앞에 서 보입니다.
+    const visible = (routeStops || stops).filter((s) => bounds.contains([s.lat, s.lon])).sort((a, b) => b.lat - a.lat);
+    for (const stop of visible) {
+      const marker = new StopMarker([stop.lat, stop.lon], { renderer, ...style, hidden: stop.id === selected })
         .on('click', () => onStop(stop)).addTo(stopLayer);
       if (!touch) marker.bindTooltip(esc(stop.name));
     }
@@ -76,6 +112,12 @@ export function createMap(element, { onStop, onRoute }) {
   }
   requestAnimationFrame(glide);
 
+  /** 팝업이 표지판을 가리지 않도록 표지판 높이만큼 띄웁니다. */
+  function signHeight(stop) {
+    const { sign, pole } = stopStyle(map.getZoom());
+    return stop.id === selected ? 46 : pole ? sign + pole : sign / 2;
+  }
+
   function moveBus(bus, target) {
     const { lat, lng } = bus.marker.getLatLng();
     const from = [lat, lng];
@@ -89,9 +131,15 @@ export function createMap(element, { onStop, onRoute }) {
   new ResizeObserver(() => map.invalidateSize()).observe(element);
 
   return {
-    setDark: basemap.setDark,
+    setDark(dark) { basemap.setDark(dark); drawStops(); },
     getPosition: () => ({ center: map.getCenter(), zoom: map.getZoom() }),
     setPosition({ center, zoom }) { map.setView(center, zoom, { animate: false }); },
+    relabel() { church.setTooltipContent(churchName); },
+    showChurch() {
+      following = null;
+      map.setView([CHURCH.lat, CHURCH.lon], 16, { animate: false });
+      church.openPopup();
+    },
     resize() { map.invalidateSize({ animate: false }); },
     setStops(list) { stops = list; drawStops(); },
     setBuses(list, colors) {
@@ -132,7 +180,7 @@ export function createMap(element, { onStop, onRoute }) {
     },
     openStopPopup(stop, html) {
       following = null;
-      Object.assign(stopPopup.options, { autoPan: true, maxWidth: Math.min(280, element.clientWidth - 70), maxHeight: Math.max(140, element.clientHeight - 90) });
+      Object.assign(stopPopup.options, { autoPan: true, offset: [0, 7 - signHeight(stop)], maxWidth: Math.min(280, element.clientWidth - 70), maxHeight: Math.max(140, element.clientHeight - 90) });
       stopPopup.setLatLng([stop.lat, stop.lon]).setContent(html).openOn(map);
     },
     updateStopPopup(html) {
@@ -143,8 +191,10 @@ export function createMap(element, { onStop, onRoute }) {
     isStopPopupOpen: () => stopPopup.isOpen(),
     showStop(stop) {
       focusLayer.clearLayers();
-      L.circleMarker([stop.lat, stop.lon], { interactive: false, radius: 11, weight: 4, color: '#c8912e', fillColor: '#fff', fillOpacity: 1 }).addTo(focusLayer);
+      L.marker([stop.lat, stop.lon], { icon: selectedStopIcon(), interactive: false, keyboard: false }).addTo(focusLayer);
+      selected = stop.id;
       map.setView([stop.lat, stop.lon], 16);
+      drawStops();
     },
     showRoute(path, color, list) {
       routeStops = list;
@@ -158,6 +208,6 @@ export function createMap(element, { onStop, onRoute }) {
       L.circleMarker(position, { interactive: false, radius: 8, weight: 3, color: '#fff', fillColor: '#2563a6', fillOpacity: 1 }).addTo(focusLayer);
       map.setView(position, 16);
     },
-    clear() { following = null; map.closePopup(); routeStops = null; pathLayer.clearLayers(); focusLayer.clearLayers(); drawStops(); },
+    clear() { following = null; selected = null; map.closePopup(); routeStops = null; pathLayer.clearLayers(); focusLayer.clearLayers(); drawStops(); },
   };
 }

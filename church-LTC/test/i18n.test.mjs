@@ -19,7 +19,7 @@ test('화면 코드가 쓰는 문구가 모두 있고, 번역되지 않은 한�
   for (const key of used) assert.ok(key in MESSAGES.en, key);
   for (const source of sources) {
     const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
-    assert.deepEqual(code.match(/.*[가-힣].*/g)?.filter((line) => !line.includes("'한국어'")) ?? [], []);
+    assert.deepEqual(code.match(/.*[가-힣].*/g) ?? [], []);
   }
 });
 test('언어에 따라 시각, 날짜, 단수·복수를 맞춘다', () => {
