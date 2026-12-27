@@ -8,15 +8,15 @@
 
 :root {
   /* 🕊️ Eye-Comfort Marian Navy & Warm Catholic Palette */
-  --primary:        #2b547e;
-  --primary-light:  #3b6e9f;
-  --primary-dark:   #1b3a5c;
-  --primary-soft:   #f0f4f9;
-  --primary-border: #cbdbeb;
+  --primary:        #426b7b;
+  --primary-light:  #587f90;
+  --primary-dark:   #2d5262;
+  --primary-soft:   #edf4f5;
+  --primary-border: #ccdde0;
 
-  --secondary:        #c27803;
-  --secondary-light:  #fef9ee;
-  --secondary-border: #fde68a;
+  --secondary:        #96702e;
+  --secondary-light:  #fff7e5;
+  --secondary-border: #ebd7a3;
 
   --accent-green:  #16a34a;
   --accent-blue:   #2563eb;
@@ -29,15 +29,15 @@
   --danger:     #dc2626;
   --danger-bg:  #fef2f2;
 
-  --bg-app:         #f6f8fb;
+  --bg-app:         #fbf9f4;
   --surface:        #ffffff;
-  --surface-subtle: #f0f4f8;
-  --surface-hover:  #e6edf5;
-  --text-main:      #1e293b;
-  --text-muted:     #64748b;
-  --text-subtle:    #94a3b8;
-  --border:         #e2e8f0;
-  --border-focus:   #3b6e9f;
+  --surface-subtle: #f4f3ed;
+  --surface-hover:  #edf2ee;
+  --text-main:      #344c56;
+  --text-muted:     #63767b;
+  --text-subtle:    #75848a;
+  --border:         #e4e6dc;
+  --border-focus:   #587f90;
 
   --shadow-sm: 0 1px 3px 0 rgba(15,23,42,0.05);
   --shadow-md: 0 4px 12px -2px rgba(15,23,42,0.08), 0 2px 6px -3px rgba(15,23,42,0.04);
@@ -1448,7 +1448,7 @@ body {
   min-width: 16rem;
   width: auto;
 }
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .duty-roster-header { align-items: stretch; }
   .duty-roster-controls { width: 100%; }
   .duty-roster-controls .form-label { flex: 1 1 100%; }
@@ -2199,7 +2199,7 @@ body {
   margin: 0;
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--text);
+  color: var(--text-main);
 }
 .admin-page-lead {
   margin: 0;
@@ -2263,10 +2263,6 @@ body {
 }
 .admin-main-tabs {
   margin: 0 0 1rem;
-  flex-wrap: wrap;
-}
-.admin-role-tabs {
-  margin: 0 0 0.85rem;
   flex-wrap: wrap;
 }
 .admin-main-panel[hidden] {
@@ -2423,7 +2419,7 @@ body {
 :root[data-theme="dark"] .admin-person-role-col {
   border-left-color: rgba(255,255,255,0.12);
 }
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .admin-person-card-grid {
     grid-template-columns: 1fr;
     gap: 0.65rem;
@@ -2518,7 +2514,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  color: var(--text);
+  color: var(--text-main);
 }
 .admin-user-card .mobile-card-actions {
   margin-top: 0.85rem;
@@ -2528,7 +2524,7 @@ body {
   align-items: center;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .admin-page-title { font-size: 1.15rem; }
   .admin-page-section { padding: 1rem; }
   .admin-csv-input { max-width: 100%; }
@@ -2777,7 +2773,7 @@ body {
   max-width: 10.5rem;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .mobile-filter-searchable { display: block; width: 100%; }
   #attClassFilterGroup, #graceGradeFilter, #directoryTabSwitch { display: none !important; }
   .org-chart { padding: 0.85rem 0.5rem 1rem; }
@@ -2860,4 +2856,143 @@ body {
 }
 :root[data-theme="dark"] .org-node-parent {
   background: color-mix(in srgb, #f59e0b 14%, var(--surface));
+}
+
+/* Warm paper, Marian blue, and little moments of grace. */
+body { background-image: radial-gradient(ellipse at 0 0, #b8d5df26, transparent 45%), radial-gradient(ellipse at 100% 40%, #f0d89b1a, transparent 45%); }
+.app-header { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+.header-inner { min-height: 80px; }
+.brand-symbol { width: 48px; height: 48px; border-radius: 17px; border-color: var(--primary-border); }
+.brand-info h1 { letter-spacing: -0.045em; }
+.brand-info .sub-tag { font-size: 0.59rem; letter-spacing: 0.07em; }
+.nav-tabs { position: relative; top: auto; background: var(--surface); border-bottom-width: 1px; }
+.nav-container { gap: 0.3rem; padding-top: 0.55rem; padding-bottom: 0.55rem; }
+.nav-tab-btn { border: 1px solid transparent; border-radius: 14px; padding: 0.6rem 0.9rem; font-size: 0.82rem; }
+.nav-tab-btn.active { border-color: var(--primary-border); box-shadow: 0 2px 4px #426b7b08; }
+.util-strip { background: color-mix(in srgb, var(--surface-subtle) 60%, var(--surface)); border-bottom-width: 1px; }
+.util-strip-inner { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+.main-wrapper { padding-top: 2rem; }
+.school-welcome { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; }
+.school-eyebrow { color: var(--secondary); font-family: 'Nunito', sans-serif; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.17em; margin-bottom: 0.55rem; }
+.school-eyebrow span { margin-right: 0.35rem; }
+.school-welcome h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.5; letter-spacing: -0.055em; color: var(--primary-dark); font-weight: 800; text-wrap: balance; }
+.school-welcome h2 > span { display: inline-block; font-size: 0.8em; }
+.school-welcome-desc { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; }
+.school-blessing { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.78rem; white-space: nowrap; }
+.school-blessing > span { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--border); background: var(--surface); border-radius: 50%; font-size: 1.2rem; }
+.welcome-mobile-break { display: none; }
+.dday-banner-card { background: linear-gradient(115deg, var(--primary-soft), var(--surface) 66%, var(--secondary-light)); border-color: var(--primary-border); box-shadow: 0 8px 32px #426b7b07; grid-template-columns: 1.45fr 1fr; padding: 1.5rem; border-radius: 28px; }
+.dday-banner-card::before { content: none; }
+.dday-left-content { justify-content: center; gap: 1.5rem; min-width: 0; }
+.dday-headline { font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.5; letter-spacing: -0.045em; }
+.dday-subquote { line-height: 1.85; max-width: 34rem; }
+.dday-path-container { background: var(--surface); border-color: var(--primary-border); border-radius: 20px; padding: 1.1rem; }
+.dday-right-visual { border: 0; border-radius: 90px 90px 22px 22px; box-shadow: none; background: #e5f0f3; aspect-ratio: 4 / 3; }
+.dday-visual-img { object-fit: cover; }
+.dday-img-overlay-caption { justify-content: center; padding: 1.5rem 0.5rem 0.85rem; background: linear-gradient(transparent, #f5f0dbed); color: #415e58; text-shadow: none; font-size: 0.78rem; }
+.dday-progress-bar-fill { background: linear-gradient(90deg, #8db5bf, #628c9b 65%, #d4b979); }
+.summary-card { border-width: 1px; padding: 1.25rem; border-radius: 22px; box-shadow: 0 4px 14px #344c5604; }
+.summary-card::before { top: 17px; bottom: 17px; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 8px 8px 0; }
+.summary-card:nth-child(1)::before { background: #8bb3c5; }
+.summary-card:nth-child(2)::before { background: #9fbea5; }
+.summary-card:nth-child(3)::before { background: #b6a7cc; }
+.summary-card:nth-child(4)::before { background: #d7bc7d; }
+.summary-icon { border-radius: 17px; }
+.summary-title { letter-spacing: -0.025em; line-height: 1.6; }
+.summary-value { margin-top: 0.3rem; color: var(--primary-dark); }
+.stats-card, .data-table-container, .att-card, .mobile-data-card, .access-locked-card { border-color: var(--border); box-shadow: 0 4px 18px #344c5605; }
+.stats-card-header { background: color-mix(in srgb, var(--primary-soft) 32%, var(--surface)); border-bottom-width: 1px; }
+.toolbar { border-radius: 20px; }
+.hero-stats-banner { background: linear-gradient(120deg, var(--primary-soft), var(--surface), var(--secondary-light)); padding: 1.65rem; }
+.hero-title { color: var(--primary-dark); letter-spacing: -0.035em; }
+.hero-tag { color: var(--secondary); letter-spacing: 0.1em; }
+.btn-primary { box-shadow: 0 3px 8px #426b7b1a; }
+.btn-secondary { background: var(--surface); }
+.btn, .filter-select, .form-control, .search-input { transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s; }
+:is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+.data-table th { background: var(--surface-subtle); color: var(--primary-dark); }
+.feast-celebration-card { border-color: var(--secondary-border); background: linear-gradient(115deg, var(--secondary-light), var(--surface)); box-shadow: 0 4px 18px #96702e06; }
+.app-footer { background: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface)); border-top-width: 1px; }
+.footer-blessing { margin-bottom: 0.8rem; color: var(--primary); font-size: 0.9rem; font-weight: 700; letter-spacing: -0.025em; }
+.bottom-tab-bar { border-radius: 22px 22px 0 0; border: 1px solid var(--primary-border); box-shadow: 0 -4px 24px #344c560c; }
+.bottom-tab-btn { min-height: 52px; border-radius: 16px; }
+.bottom-tab-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
+.nav-more-panel { border-radius: 28px 28px 0 0; }
+:root[data-theme="dark"] .school-welcome h2, :root[data-theme="dark"] .summary-value { color: var(--primary-dark); }
+:root[data-theme="dark"] .dday-right-visual { background: #e5f0f3; }
+:root[data-theme="dark"] .feast-celebration-card { background: linear-gradient(115deg, var(--secondary-light), var(--surface)); }
+@media (max-width: 960px) {
+  .dday-banner-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; padding: 1.15rem; }
+  .dday-right-visual { order: 0; align-self: center; }
+  .school-blessing { display: none; }
+}
+@media (max-width: 768px) {
+  .header-inner { min-height: 64px; }
+  .brand { gap: 0.5rem; }
+  .brand-symbol { width: 36px; height: 40px; border-radius: 13px; }
+  .brand-info h1 { font-size: clamp(0.75rem, 2.65vw, 0.92rem); }
+  .btn-google-login, .theme-toggle-btn, .btn-admin-manage { min-width: 44px; min-height: 44px; }
+  .main-wrapper { padding-top: 1.4rem; }
+  .school-welcome { margin-bottom: 1.25rem; }
+  .school-eyebrow { font-size: 0.62rem; }
+  .school-welcome h2 { font-size: clamp(1.35rem, 5.2vw, 1.8rem); }
+  .school-welcome-desc { font-size: 0.78rem; }
+  .welcome-mobile-break { display: block; }
+  .dday-banner-card { grid-template-columns: minmax(0, 1fr); padding: 1rem; border-radius: 24px; gap: 1.1rem; }
+  .dday-right-visual { order: -1; border-radius: 70px 70px 18px 18px; aspect-ratio: 2 / 1; max-height: 230px; }
+  .dday-visual-img { aspect-ratio: auto; object-position: center 57%; }
+  .dday-left-content { gap: 1.1rem; }
+  .dday-headline { font-size: 1.2rem; }
+  .dday-subquote { font-size: 0.82rem; }
+  .dday-date-badge-row { gap: 0.4rem; }
+  .today-calendar-badge { font-size: 0.72rem; padding: 0.25rem 0.55rem; }
+  .dday-highlight-badge { font-size: 0.75rem; padding: 0.25rem 0.65rem; }
+  .dday-date-badge-row #btnQuickSchedule { min-height: 44px; }
+  .dday-path-container { padding: 0.9rem 0.65rem; border-radius: 16px; }
+  .summary-grid { gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-card { padding: 0.95rem 0.75rem; gap: 0.6rem; min-width: 0; border-radius: 18px; }
+  .summary-icon { width: 36px; height: 40px; border-radius: 13px; font-size: 1.1rem; }
+  .summary-title { font-size: 0.68rem; overflow-wrap: anywhere; }
+  .summary-value { font-size: 1.3rem; }
+  .summary-card > div { min-width: 0; }
+  .form-control, .search-input, .filter-select, .searchable-select-input { font-size: 16px; min-height: 44px; }
+  .demo-role-select { font-size: 0.75rem; }
+  .btn-feast-month, .pill-btn, .modal-close-btn { min-height: 44px; }
+  .toolbar-group { min-width: 0; }
+  .toolbar-group > .filter-select { min-width: 0; }
+  .hero-stats-banner { padding: 1.15rem; }
+}
+@media (max-width: 360px) {
+  .header-inner { padding-inline: 0.6rem; gap: 0.3rem; }
+  .brand-symbol { display: none; }
+  .summary-card { flex-direction: column; align-items: flex-start; }
+  .dday-node-circle { width: 25px; height: 25px; }
+  .dday-step-node { font-size: 0.6rem; }
+}
+
+/* A tiny weekday badge stays readable over the fluffy lamb mascot. */
+.dday-runner-badge {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  top: -3px;
+  right: -3px;
+  border: 1px solid var(--primary-border);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 0.85rem;
+  filter: none;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 768px) {
+  .dday-runner-avatar { width: 52px; height: 52px; top: -40px; }
+  .dday-runner-badge { width: 22px; height: 22px; font-size: 0.75rem; }
+}
+
+.admin-role-filter { margin-bottom: 1rem; max-width: 24rem; }
+.admin-role-filter .form-label { display: block; margin-bottom: 0.4rem; }
+.admin-role-select { width: 100%; min-height: 44px; font-size: 1rem; }
+@media (max-width: 768px) {
+  .admin-role-filter { max-width: none; }
 }

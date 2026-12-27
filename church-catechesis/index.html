@@ -4,13 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#edf4f5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>church-catechesis | 가톨릭 주일학교 & 은총표 관리</title>
+  <title>사랑으로 자라는 우리 | 런던 한인성당 주일학교</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/app-icon-192.png" />
   <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/mobile.css" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 </head>
 
@@ -26,7 +27,7 @@
         <div class="brand-info">
           <h1>
             <span class="brand-title-full">천주교 캐나다 런던 한인 성당 주일학교</span>
-            <span class="brand-title-short">런던 한인성당 주일학교</span>
+            <span class="brand-title-short">런던 한인성당<br />주일학교</span>
           </h1>
           <span class="sub-tag">ST. ANDREW KIM KOREAN CATHOLIC CHURCH SUNDAY SCHOOL</span>
         </div>
@@ -34,7 +35,7 @@
       <div class="header-actions">
         <!-- Auth Container -->
         <div class="auth-container" id="authContainer">
-          <button class="btn-google-login" id="btnGoogleLogin">
+          <button class="btn-google-login" id="btnGoogleLogin" aria-label="Google 로그인">
             <svg class="google-icon" viewBox="0 0 24 24" width="16" height="16">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -208,6 +209,14 @@
 
     <!-- TAB 1: Home -->
     <section class="tab-panel active" id="panel-dashboard">
+      <div class="school-welcome">
+        <div>
+          <p class="school-eyebrow"><span aria-hidden="true">✦</span> WITH JESUS, WITH LOVE</p>
+          <h2>예수님 사랑 안에서,<br class="welcome-mobile-break" /> 우리 함께 자라요 <span aria-hidden="true">🌱</span></h2>
+          <p class="school-welcome-desc">서로 사랑하고, 함께 배우는 우리들의 주일학교</p>
+        </div>
+        <span class="school-blessing"><span aria-hidden="true">🕊️</span> 평화가 여러분과 함께</span>
+      </div>
       <!-- Sunday School D-Day & Progress Banner -->
       <div class="dday-banner-card" id="ddayBannerCard">
         <div class="dday-left-content">
@@ -230,7 +239,7 @@
               토요 주일학교까지 D-2일 남았어요!
             </h2>
             <p class="dday-subquote" id="ddaySubquote" style="margin-top: 0.35rem;">
-              평일에도 예수님 사랑 실천하며 즐거운 마음으로 성당 갈 준비를 해요 ✨
+              날마다 예수님의 사랑을 실천하며 기쁜 마음으로 미사와 교리를 준비해요 ✨
             </p>
           </div>
 
@@ -254,23 +263,12 @@
           </div>
         </div>
 
-        <!-- Right Side: Parish autumn main photo -->
+        <!-- Right Side: Sunday school chapel illustration -->
         <div class="dday-right-visual">
-          <picture>
-            <source srcset="/images/hero-main-card.webp?v=20260911c" type="image/webp" />
-            <img
-              src="/images/hero-main-card.jpg?v=20260911c"
-              alt="성당 마당의 가을 낙엽으로 만든 하트"
-              class="dday-visual-img"
-              width="960"
-              height="720"
-              loading="eager"
-              decoding="async"
-            />
-          </picture>
+          <img src="/images/sunday-chapel.svg" alt="따뜻한 햇살과 나무 아래 작은 십자가 성당 일러스트" class="dday-visual-img" width="640" height="480" decoding="async" />
           <div class="dday-img-overlay-caption">
-            <span>🍁</span>
-            <span>"사랑으로 모이는 주일학교, 가을에도 함께해요"</span>
+            <span aria-hidden="true">✦</span>
+            <span>작은 마음이 모여, 커다란 사랑으로</span>
           </div>
         </div>
       </div>
@@ -321,7 +319,7 @@
                 </button>
               </div>
               <p id="feastCongratsMessage">
-                🎉 주님의 은총 속에서 영명축일을 맞이한 모든 친구들을 진심으로 축하합니다! 주님의 축복과 사랑이 늘 함께하시길 기도합니다. ✝️
+                🎉 영명 축일을 맞이한 친구들을 축하해요! 수호성인의 전구로 하느님의 사랑 안에서 자라나기를 기도합니다. ✝️
               </p>
             </div>
           </div>
@@ -403,8 +401,8 @@
       <div id="attendanceLockedNotice" style="display: none;"></div>
       <div id="attendanceProtectedContent">
         <div class="toolbar">
-          <div class="toolbar-group">
-            <span style="font-weight: 600; font-size: 0.88rem;">출석 일자 (학사 수업일):</span>
+          <div class="toolbar-group attendance-date-controls">
+            <label for="attDatePicker" class="form-label">출석 일자 (학사 수업일)</label>
             <button type="button" class="btn btn-secondary btn-sm" id="btnAttPrevSchoolDate" aria-label="이전 수업일">← 이전</button>
             <input type="date" id="attDatePicker" class="form-control" style="width: auto; padding: 0.35rem 0.65rem;" />
             <button type="button" class="btn btn-secondary btn-sm" id="btnAttNextSchoolDate" aria-label="다음 수업일">다음 →</button>
@@ -1034,11 +1032,14 @@
               Google이 연결된 카드에는 <strong>가입 승인 스위치</strong>가 표시됩니다 (연동과 별개).
               Google 연결은 「Google 가입」탭에서도 설정할 수 있습니다.
             </p>
-            <div class="pill-group admin-role-tabs" id="adminPersonRoleTabs" role="tablist" aria-label="역할 구분">
-              <button type="button" class="pill-btn" data-role-tab="priest">신부님</button>
-              <button type="button" class="pill-btn" data-role-tab="teacher">교사·교감·담당</button>
-              <button type="button" class="pill-btn active" data-role-tab="parent">학부모·자부·자모</button>
-              <button type="button" class="pill-btn" data-role-tab="student">학생</button>
+            <div class="admin-role-filter">
+              <label class="form-label" for="adminPersonRoleSelect">역할 구분</label>
+              <select id="adminPersonRoleSelect" class="form-control admin-role-select">
+                <option value="priest">신부님</option>
+                <option value="teacher">교사·교감·담당</option>
+                <option value="parent" selected>학부모·자부·자모</option>
+                <option value="student">학생</option>
+              </select>
             </div>
             <div class="admin-persons-toolbar">
               <input
@@ -1109,6 +1110,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <div class="footer-info">
+        <p class="footer-blessing">✝ 사랑 안에서 배우고, 은총 안에서 자라요.</p>
         <p class="footer-desc">
           <a href="https://standrewkimlondon.ca/" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: underline; font-weight: 600;">
             성당 공식 홈페이지 방문 (standrewkimlondon.ca) ↗
@@ -1143,7 +1145,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">일정 제목 *</label>
-            <input type="text" id="newScheduleTitle" class="form-control" placeholder="예: 정규 토요 교리수업, 대림 첫 주일, 성탄 축제" required />
+            <input type="text" id="newScheduleTitle" class="form-control" placeholder="예: 정규 토요 교리 수업, 대림 제1주일, 주님 성탄 대축일" required />
           </div>
           <div class="form-group">
             <label class="form-label">일정 구분 *</label>

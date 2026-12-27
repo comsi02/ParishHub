@@ -2362,9 +2362,8 @@ function syncAdminMainTabUI() {
     const on = panel.getAttribute('data-admin-panel') === adminMainTab;
     panel.hidden = !on;
   });
-  document.querySelectorAll('#adminPersonRoleTabs .pill-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-role-tab') === adminPersonRoleTab);
-  });
+  const roleSelect = document.getElementById('adminPersonRoleSelect');
+  if (roleSelect) roleSelect.value = adminPersonRoleTab;
   document.querySelectorAll('#adminGoogleStatusFilter .pill-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-google-filter') === adminGoogleStatusFilter);
   });
@@ -3015,10 +3014,8 @@ function initAdminPersonsPageControls() {
     renderAdminUsersPage();
   });
 
-  document.getElementById('adminPersonRoleTabs')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-role-tab]');
-    if (!btn) return;
-    adminPersonRoleTab = btn.getAttribute('data-role-tab') || 'priest';
+  document.getElementById('adminPersonRoleSelect')?.addEventListener('change', (e) => {
+    adminPersonRoleTab = e.target.value;
     renderAdminUsersPage();
   });
 
@@ -3281,22 +3278,22 @@ function initTheme() {
 //  Sunday School D-Day & Progress Calculation
 // ============================================================
 
-/** 요일별(0=일~6=토) 따뜻한 가톨릭 격려 문구 (정통 가톨릭 신앙 생활) */
+/** 요일별(0=일~6=토) 어린이를 위한 천주교 신앙생활 격려 문구 */
 const DDAY_WEEKDAY_QUOTES = [
-  // 0 일요일 — 주님의 날 (미사와 성체 은총)
-  '✝️ 주님의 날, 오늘 미사에서 모신 예수님의 은총을 한 주 동안 마음에 간직해요 ✨',
+  // 0 일요일 — 주님의 날 (미사 참례)
+  '✝️ 주님의 날, 미사에 참례하며 예수님의 사랑을 마음에 새겨요 ✨',
   // 1 월요일 — 새로운 시작 (성호경과 한 주 봉헌)
   '🌅 새로운 한 주! 정성껏 성호경을 바치며 주님과 함께 힘차게 출발해요 ✨',
   // 2 화요일 — 사랑 실천 (이웃 사랑과 나눔)
-  '💛 “서로 사랑하여라” 하신 예수님 말씀처럼 친구에게 따뜻한 사랑을 실천해요 ✨',
+  '💛 서로 사랑하라고 가르쳐 주신 예수님을 따라 친구에게 사랑을 실천해요 ✨',
   // 3 수요일 — 지혜와 말씀 (주일 복음 묵상)
-  '📖 한 주의 중심 수요일! 주일 복음 말씀을 읽으며 예수님의 지혜를 배워요 ✨',
-  // 4 목요일 — 감사의 기도 (성체 신심과 화살기도)
-  '🙏 감사의 목요일, 오늘 하루 받은 주님의 축복을 떠올리며 감사의 화살기도를 바쳐요 ✨',
+  '📖 한 주의 중심 수요일! 주일 복음을 읽고 묵상하며 예수님의 말씀을 마음에 새겨요 ✨',
+  // 4 목요일 — 받은 은총에 대한 감사 기도
+  '🙏 감사의 목요일, 오늘 받은 은총을 떠올리며 하느님께 감사 기도를 바쳐요 ✨',
   // 5 금요일 — 주일학교 준비 (교리책과 미사 준비)
   '🎒 내일은 토요 주일학교! 교리책과 미사 준비물을 챙기며 설레는 마음으로 기다려요 ✨',
   // 6 토요일 — 주일학교의 날 (기쁨의 미사와 교리)
-  '🎉 신나는 토요 주일학교 날! 친구들과 기쁘게 미사 참례하고 교리 배워요 ⛪✨',
+  '🎉 기쁜 토요 주일학교 날! 친구들과 함께 미사에 참례하고 교리를 배워요 ⛪✨',
 ];
 
 /** 요일별(0=일~6=토) 테마 상징 이모지 배지 */
@@ -3344,7 +3341,7 @@ function renderDDayProgress() {
       highlightBadge.textContent = '🔥 D-Day 오늘';
       highlightBadge.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
       headline.textContent = `🎉 오늘은 주일학교 날이에요! — ${schoolTitle}`;
-      subquote.textContent = '친구들과 선생님을 만나는 기쁜 날! 즐겁게 미사와 교리에 참여해요 ✝️';
+      subquote.textContent = '친구들과 선생님을 만나는 기쁜 날! 함께 미사에 참례하고 교리를 배워요 ✝️';
     } else if (daysLeft === 1) {
       highlightBadge.textContent = '🏃 D-1';
       highlightBadge.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
@@ -3359,11 +3356,11 @@ function renderDDayProgress() {
     }
   }
 
-  // 🏃 달려가는 사랑스러운 3D 남녀 학생 듀오 아이콘 (배경 없는 투명 PNG + 요일별 포인트 배지)
+  // 🐑 주일학교로 향하는 아기 양 (투명 PNG + 요일별 포인트 배지)
   if (runnerAvatar) {
     const badgeEmoji = DDAY_WEEKDAY_BADGES[currentDayIndex] || '⛪';
     runnerAvatar.innerHTML = `
-      <img src="/images/kids-running-duo.png" alt="성당으로 함께 달리는 주일학교 어린이들" width="60" height="60" decoding="async" />
+      <img src="/images/dday-little-lamb.png" alt="주일학교로 폴짝폴짝 걸어가는 귀여운 아기 양" width="60" height="60" decoding="async" />
       <span class="dday-runner-badge" title="오늘의 요일 테마">${badgeEmoji}</span>
     `;
   }
@@ -3577,8 +3574,8 @@ function renderFeastCelebration(students = dataProvider.getStudents(), isApprove
   const feastMsg = document.getElementById('feastCongratsMessage');
   if (feastMsg) {
     feastMsg.textContent = isCurrentMonth
-      ? '🎉 주님의 은총 속에서 영명축일을 맞이한 모든 친구들을 진심으로 축하합니다! 주님의 축복과 사랑이 늘 함께하시길 기도합니다. ✝️'
-      : `${monthNum}월 영명축일 대상 학생을 미리 확인할 수 있습니다.`;
+      ? '🎉 영명 축일을 맞이한 친구들을 축하해요! 수호성인의 전구로 하느님의 사랑 안에서 자라나기를 기도합니다. ✝️'
+      : `${monthNum}월 영명 축일 대상 학생을 미리 확인할 수 있습니다.`;
   }
 
   const feastStudents = students
@@ -3628,7 +3625,7 @@ function renderFeastCelebration(students = dataProvider.getStudents(), isApprove
                   <span class="badge badge-grade">${escapeHtml(si.grade || '-')}</span>
                 </div>
                 <div class="baptismal-sub">
-                  ${className && className !== si.grade ? escapeHtml(className) : '영명축일'}
+                  ${className && className !== si.grade ? escapeHtml(className) : '영명 축일'}
                 </div>
               </div>
             </div>

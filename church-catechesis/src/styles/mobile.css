@@ -1,0 +1,149 @@
+/* Shared phone layout for every menu. Keep desktop styles in main.css. */
+@media (max-width: 768px) {
+  :root {
+    --mobile-gap: 1rem;
+    --mobile-card-radius: 20px;
+    --mobile-control-radius: 12px;
+    --mobile-card-padding: 1rem;
+  }
+
+  .main-wrapper { padding-inline: max(0.9rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .tab-panel { min-width: 0; scroll-margin-top: 80px; }
+  .tab-panel :is(.toolbar-group, .stats-card-body, .register-section, .mobile-card-top > div) { min-width: 0; }
+  .dashboard-split, .activities-page, .activities-layout, .register-page,
+  .stats-charts-grid, .dashboard-split-main { gap: var(--mobile-gap); }
+
+  /* Consistent surfaces, headings, and interior spacing. */
+  .toolbar, .stats-card, .data-table-container, .admin-page-section,
+  .mobile-data-card, .att-card, .hero-stats-banner, .access-locked-card,
+  .feast-celebration-card, .org-chart-header {
+    border-radius: var(--mobile-card-radius);
+    border-width: 1px;
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar, .admin-page-section, .mobile-data-card, .att-card,
+  .hero-stats-banner, .feast-celebration-card { padding: var(--mobile-card-padding); }
+  .toolbar, .admin-page-section, .summary-grid { margin-bottom: var(--mobile-gap); }
+  .stats-card-header, .stats-card-body, .register-header, .register-section,
+  .duty-roster-header, .duty-roster-grid, .duty-roster-footer { padding: var(--mobile-card-padding); }
+  .stats-card-header, .register-header, .duty-roster-header { gap: 0.75rem; flex-wrap: wrap; }
+  .hero-title, .admin-page-title, .register-title, .duty-roster-title, .org-chart-title {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    letter-spacing: -0.035em;
+    color: var(--primary-dark);
+  }
+  .stats-card-title, .admin-section-title, .register-section-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: -0.025em;
+  }
+  .hero-desc, .admin-page-lead, .admin-section-desc, .register-sub,
+  .duty-roster-sub, .org-chart-desc, .stats-card-sub {
+    font-size: 0.82rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  /* Forms use the same height and shape, including searchable selects. */
+  .tab-panel :is(.form-control, .filter-select, .search-input, .admin-person-link),
+  .modal-content :is(.form-control, .filter-select, .search-input) {
+    min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: var(--mobile-control-radius);
+    font-size: 16px;
+    padding: 0.65rem 0.8rem;
+    color: var(--text-main);
+  }
+  .toolbar .search-input, .toolbar .filter-select, .mobile-filter-searchable,
+  .admin-person-search, .admin-role-select { width: 100%; max-width: none; }
+  .form-label { font-size: 0.8rem; line-height: 1.5; }
+  .tab-panel .btn, .modal-content .btn, .btn-feast-month, .pill-btn {
+    min-height: 44px;
+    border-radius: var(--mobile-control-radius);
+    white-space: normal;
+    line-height: 1.45;
+  }
+  .tab-panel .btn-sm, .modal-content .btn-sm { font-size: 0.8rem; padding: 0.6rem 0.75rem; }
+  .toolbar-group > .btn:only-child { width: 100%; }
+  .checkbox-item, .admin-role-option, .admin-approval-switch,
+  .admin-admin-toggle { min-height: 44px; }
+  .checkbox-item, .admin-role-option { white-space: normal; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); flex-shrink: 0; }
+  .ss-wrap { min-width: 0; max-width: 100%; }
+  .tab-panel .ss-native, .modal-content .ss-native { min-height: 0; padding: 0; }
+  .ss-option { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  .ss-dropdown { max-height: min(260px, 40dvh); overscroll-behavior: contain; }
+
+  /* Segmented navigation stays inside the screen with equal touch targets. */
+  .admin-main-tabs, #adminGoogleStatusFilter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 16px;
+    gap: 0.25rem;
+    padding: 0.3rem;
+  }
+  #adminGoogleStatusFilter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-main-tabs .pill-btn, #adminGoogleStatusFilter .pill-btn {
+    min-width: 0;
+    padding: 0.55rem 0.25rem;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .admin-persons-toolbar { gap: 0.65rem; }
+  .admin-persons-count { flex-basis: 100%; }
+  .admin-user-card-row, .admin-user-card-block, .admin-role-subpanel,
+  .mobile-card-sub, .mobile-card-title, .register-consent-body {
+    overflow-wrap: anywhere;
+  }
+  .admin-user-card-row > .ss-wrap { flex: 1 1 100%; width: 100%; }
+  .admin-role-row { gap: 0.25rem 0.6rem; }
+  .admin-import-actions { align-items: stretch; }
+  .admin-import-actions > .btn { flex: 1 1 100%; }
+  .admin-csv-input { width: 100%; min-width: 0; min-height: 44px; }
+
+  /* Date navigation uses the same label / previous / date / next layout. */
+  .attendance-date-controls, .duty-roster-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    width: 100%;
+    align-items: center;
+  }
+  .attendance-date-controls > .form-label, .duty-roster-controls > .form-label {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #attDatePicker, .duty-date-select { width: 100%; min-width: 0; }
+  .duty-roster-controls .btn { padding-inline: 0.6rem; }
+  .duty-roster-row { gap: 0.75rem; }
+  .duty-role-card { flex: 1 1 100%; width: 100%; border-radius: 16px; min-height: 0; }
+  .duty-roster-footer { flex-wrap: wrap; gap: 0.75rem; }
+  .duty-roster-footer .btn { width: 100%; }
+
+  .mobile-card-list, .attendance-grid, .admin-role-group-list { gap: 0.75rem; }
+  .mobile-card-actions { gap: 0.5rem; }
+  .mobile-card-actions .btn { flex: 1 1 auto; }
+  .mobile-card-meta { gap: 0.4rem; }
+  .register-child-block, .myinfo-family-block, .register-consent-item { border-radius: 14px; }
+  .register-footer { padding: 1rem; flex-wrap: wrap; gap: 0.75rem; }
+  .register-footer .btn { width: 100%; }
+  .myinfo-family-grid { grid-template-columns: minmax(0, 1fr); }
+  .org-chart-header { padding: 1rem; }
+
+  /* Keep long tables and charts within their own scroll areas. */
+  .data-table-container { max-width: 100%; }
+  .stats-card { min-width: 0; }
+  .stats-card-body { max-width: 100%; }
+  .modal-content { max-height: 92dvh; width: 100%; }
+  .modal-header { gap: 0.75rem; }
+  .modal-header h3 { min-width: 0; font-size: 1rem; overflow-wrap: anywhere; }
+  .modal-close-btn { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+  .modal-footer { gap: 0.5rem; padding-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
+  .nav-more-item { border-radius: 14px; min-height: 60px; }
+  .nav-more-panel { max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .bottom-tab-btn { gap: 0.35rem; }
+}
