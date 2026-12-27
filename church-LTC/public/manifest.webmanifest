@@ -1,0 +1,1 @@
+{ "name": "런던 버스", "short_name": "런던 버스", "lang": "ko", "start_url": "/", "display": "standalone", "background_color": "#faf8f2", "theme_color": "#123a63", "icons": [{ "src": "/app-icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

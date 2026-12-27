@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.firebase/
+.env.local
+.env.production
+# npm run gtfs 로 생성되는 시간표 데이터
+public/gtfs/
