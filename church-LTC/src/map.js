@@ -2,6 +2,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { addBasemap } from './basemap.js';
 import { esc, inkOn, routeName } from './format.js';
+import { t } from './i18n.js';
 import { delayText, distance } from './schedule.js';
 
 const LONDON = [42.9849, -81.2453];
@@ -11,6 +12,15 @@ const GLIDE_MS = 10_000;
 /** 이보다 멀리 떨어지면 이동이 아니라 위치 보정으로 보고 바로 옮깁니다. */
 const JUMP_METERS = 1500;
 const FRAME_MS = 50;
+const BUS_SIZE = [40, 28];
+
+/** 번호가 뒤집히지 않도록 차체는 고정하고, 화살표만 직사각형 둘레를 따라 진행 방향에 둡니다. */
+function headingStyle(bearing) {
+  const degrees = Number(bearing) || 0;
+  const [x, y] = [Math.sin(degrees * Math.PI / 180), -Math.cos(degrees * Math.PI / 180)];
+  const reach = Math.min(BUS_SIZE[0] / 2 / Math.abs(x), BUS_SIZE[1] / 2 / Math.abs(y)) + 9;
+  return `transform:translate(${(x * reach).toFixed(1)}px,${(y * reach).toFixed(1)}px) rotate(${degrees}deg)`;
+}
 
 export function createMap(element, { onStop, onRoute }) {
   const map = L.map(element, { zoomControl: false, maxZoom: 19 }).setView(LONDON, 14);
@@ -80,6 +90,8 @@ export function createMap(element, { onStop, onRoute }) {
 
   return {
     setDark: basemap.setDark,
+    getPosition: () => ({ center: map.getCenter(), zoom: map.getZoom() }),
+    setPosition({ center, zoom }) { map.setView(center, zoom, { animate: false }); },
     resize() { map.invalidateSize({ animate: false }); },
     setStops(list) { stops = list; drawStops(); },
     setBuses(list, colors) {
@@ -87,23 +99,25 @@ export function createMap(element, { onStop, onRoute }) {
       for (const bus of list) {
         seen.add(bus.id);
         const color = colors.get(bus.route) || '#123a63';
-        const html = `<i style="transform:rotate(${Number(bus.bearing) || 0}deg)"></i><b style="background:${color};color:${inkOn(color)}">${esc(routeName(bus.route))}</b>`;
-        const icon = () => L.divIcon({ className: 'bus', iconSize: [34, 34], html });
-        const popup = `<strong>${esc(routeName(bus.route))}번</strong> ${esc(bus.headsign)}<br>${esc([delayText(bus.delay), `차량 ${bus.label}`].filter(Boolean).join(' · '))}<br><button type="button" data-map-route="${esc(bus.route)}">노선 보기</button>`;
+        const html = `<svg viewBox="0 0 20 20" style="${headingStyle(bus.bearing)}" aria-hidden="true"><path d="M10 2 18 17 10 13 2 17Z"/></svg><b style="background:${color};color:${inkOn(color)}">${esc(routeName(bus.route))}</b>`;
+        const icon = () => L.divIcon({ className: 'bus', iconSize: BUS_SIZE, popupAnchor: [0, -20], html });
+        const popup = `<strong>${esc(t('routeShort', routeName(bus.route)))}</strong> ${esc(bus.headsign)}<br>${esc([delayText(bus.delay), t('vehicle', bus.label)].filter(Boolean).join(' · '))}<br><button type="button" data-map-route="${esc(bus.route)}">${t('viewRoute')}</button>`;
+        const title = t('busTitle', routeName(bus.route));
         const position = [bus.lat, bus.lon];
         const known = buses.get(bus.id);
         if (!known) {
-          const marker = L.marker(position, { icon: icon(), title: `${routeName(bus.route)}번 버스`, zIndexOffset: 500 }).bindPopup(popup).addTo(busLayer);
+          const marker = L.marker(position, { icon: icon(), title, zIndexOffset: 500 }).bindPopup(popup).addTo(busLayer);
           // 열린 뒤에도 autoPan이 켜져 있으면 버스가 움직일 때마다 지도를 끌고 가 사용자가 지도를 옮길 수 없습니다.
           marker.on('popupopen', ({ popup: opened }) => { opened.options.autoPan = false; });
           marker.on('popupclose', ({ popup: closed }) => { closed.options.autoPan = true; following = null; });
-          buses.set(bus.id, { marker, html, popup, label: bus.label, time: bus.time, to: null });
+          buses.set(bus.id, { marker, html, popup, title, label: bus.label, time: bus.time, to: null });
           continue;
         }
         if (known.html !== html) known.marker.setIcon(icon());
+        if (known.title !== title) known.marker.getElement().title = title;
         if (known.popup !== popup) known.marker.setPopupContent(popup);
         if (known.time !== bus.time) moveBus(known, position);
-        Object.assign(known, { html, popup, label: bus.label, time: bus.time });
+        Object.assign(known, { html, popup, title, label: bus.label, time: bus.time });
       }
       for (const [id, { marker }] of buses) if (!seen.has(id)) { marker.remove(); buses.delete(id); }
     },

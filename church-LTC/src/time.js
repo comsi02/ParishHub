@@ -1,8 +1,13 @@
+import { getLang } from './i18n.js';
+
 const ZONE = 'America/Toronto';
 const parts = new Intl.DateTimeFormat('en-CA', {
   timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
 });
-const clock = new Intl.DateTimeFormat('ko-KR', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' });
+const LOCALES = { ko: 'ko-KR', en: 'en-CA' };
+const clocks = Object.fromEntries(Object.entries(LOCALES).map(([lang, locale]) => [
+  lang, new Intl.DateTimeFormat(locale, { timeZone: ZONE, hour: 'numeric', minute: '2-digit' }),
+]));
 
 function local(epoch) {
   return Object.fromEntries(parts.formatToParts(epoch * 1000).map((p) => [p.type, p.value]));
@@ -22,5 +27,6 @@ export function serviceStart(date) {
   return noonUtc - offset - 12 * 3600;
 }
 
-export const formatClock = (epoch) => clock.format(epoch * 1000);
-export const formatDate = (date) => `${+date.slice(4, 6)}월 ${+date.slice(6)}일`;
+export const formatClock = (epoch) => clocks[getLang()].format(epoch * 1000);
+export const formatDate = (date) => new Intl.DateTimeFormat(LOCALES[getLang()], { timeZone: 'UTC', month: 'long', day: 'numeric' })
+  .format(Date.UTC(+date.slice(0, 4), date.slice(4, 6) - 1, +date.slice(6)));

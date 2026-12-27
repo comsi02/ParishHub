@@ -1,10 +1,11 @@
+import { t } from './i18n.js';
+
 /**
  * 휴대폰에서 지도와 목록의 비율을 손잡이로 조절합니다.
  * map: 지도 크게 · half: 반반 · list: 목록 크게
  */
 const MOBILE = matchMedia('(max-width: 559px), (max-width: 760px) and (orientation: portrait)');
 const ORDER = ['map', 'half', 'list'];
-const LABELS = { map: '지도 크게', half: '반반', list: '목록 크게' };
 const DRAG_MIN = 8;
 
 export function createSheet({ main, handle, onResize }) {
@@ -12,11 +13,12 @@ export function createSheet({ main, handle, onResize }) {
   let drag = null;
   let dragged = false;
 
+  const relabel = () => handle.setAttribute('aria-label', t('sheet', current));
   function set(next) {
     current = next;
     main.dataset.sheet = next;
     main.style.removeProperty('--map-height');
-    handle.setAttribute('aria-label', `화면 비율 바꾸기, 현재 ${LABELS[next]}`);
+    relabel();
     onResize();
   }
 
@@ -49,6 +51,7 @@ export function createSheet({ main, handle, onResize }) {
   set(current);
 
   return {
+    relabel,
     /** 지도에서 무언가를 보여줘야 할 때, 지도가 접혀 있으면 폅니다. */
     revealMap() { if (MOBILE.matches && current === 'list') set('half'); },
     revealList() { if (MOBILE.matches && current === 'map') set('half'); },

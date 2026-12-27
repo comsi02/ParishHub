@@ -69,7 +69,17 @@ function reply(status, body, seconds = 0) {
 }
 
 const text = (field) => field?.translation?.[0]?.text?.trim() || '';
-const tripUpdates = (data) => (data?.entity || []).filter((e) => !e.is_deleted && e.trip_update?.trip).map((e) => e.trip_update);
+/** 추가 투입된 버스는 정규 운행과 trip_id가 같고 출발 시각만 다르므로, 셋을 합쳐야 한 운행이 정해집니다. */
+const runKey = (trip) => `${trip.trip_id}|${trip.start_date}|${trip.start_time}`;
+
+/** 추가 운행은 ADDED와 DUPLICATED로 두 번 실려 오므로 하나만 남깁니다. */
+function tripUpdates(data) {
+  const runs = new Map();
+  for (const { trip_update: update, is_deleted: deleted } of data?.entity || []) {
+    if (update?.trip && !deleted && !runs.has(runKey(update.trip))) runs.set(runKey(update.trip), update);
+  }
+  return [...runs.values()];
+}
 
 /**
  * 운행 중인 모든 트립의 상태와, 요청한 정류장의 예측만 담습니다.
@@ -81,12 +91,14 @@ export function slimArrivals(data, stopId) {
     const at = stops.filter((s) => s.stop_id === stopId).map((s) => ({
       seq: s.stop_sequence,
       time: s.departure?.time || s.arrival?.time || null,
+      scheduled: s.departure?.schedule_time || s.arrival?.schedule_time || null,
       skipped: s.schedule_relationship === STOP_SKIPPED,
       noPickup: s.stop_time_properties?.pickup_type === 1,
     }));
     return {
       id: update.trip.trip_id,
       date: update.trip.start_date,
+      start: update.trip.start_time,
       route: update.trip.route_id,
       first: stops.length ? stops[0].stop_sequence : null,
       canceled: update.trip.schedule_relationship === TRIP_CANCELED,
@@ -97,11 +109,12 @@ export function slimArrivals(data, stopId) {
 }
 
 export function slimVehicles(data, tripData) {
-  const updates = new Map(tripUpdates(tripData).map((u) => [u.trip.trip_id, u]));
-  const vehicles = data.entity
+  const updates = new Map(tripUpdates(tripData).map((u) => [`${u.trip.trip_id}|${u.vehicle?.id}`, u]));
+  const vehicles = [...new Map(data.entity
     .filter((e) => !e.is_deleted && e.vehicle?.position?.latitude && e.vehicle.trip?.route_id)
-    .map(({ vehicle: v }) => {
-      const update = updates.get(v.trip.trip_id);
+    .map((e) => [e.vehicle.vehicle?.id || e.vehicle.vehicle?.label, e.vehicle])).values()]
+    .map((v) => {
+      const update = updates.get(`${v.trip.trip_id}|${v.vehicle?.id}`);
       return {
         id: v.vehicle?.id || v.vehicle?.label,
         label: v.vehicle?.label || '',

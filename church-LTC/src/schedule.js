@@ -1,15 +1,20 @@
+import { t } from './i18n.js';
 import { serviceDate, serviceStart } from './time.js';
 
 const HORIZON = 24 * 3600;
 /** 예측 시각이 막 지난 버스는 정류장에 서 있을 수 있어 잠시 남겨 둡니다. */
 const GRACE = 30;
 
+/** '24:10:00'과 '00:10:00'이 같은 운행을 가리킬 수 있어 하루 안의 초로 맞춥니다. */
+const runKey = (id, date, start) => `${id}|${date}|${start % 86400}`;
+const toSeconds = (clock) => (clock || '').split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+
 /**
  * 정적 시간표와 실시간 예측을 합쳐 앞으로 올 버스를 시간순으로 돌려줍니다.
  * realtime이 null이면 시간표만으로 계산합니다.
  */
 export function upcoming({ board, meta, realtime, now, limit = 20 }) {
-  const live = new Map((realtime?.trips || []).map((t) => [`${t.id}|${t.date}`, t]));
+  const live = new Map((realtime?.trips || []).map((t) => [runKey(t.id, t.date, toSeconds(t.start)), t]));
   const used = new Set();
   const result = [];
 
@@ -18,8 +23,8 @@ export function upcoming({ board, meta, realtime, now, limit = 20 }) {
     const date = serviceDate(now, offset);
     const start = serviceStart(date);
     for (const service of meta.dates[date] || []) {
-      for (const [sec, id, seq, route, headsign] of board.services[service] || []) {
-        const key = `${id}|${date}`;
+      for (const [sec, id, seq, route, headsign, begins] of board.services[service] || []) {
+        const key = runKey(id, date, begins);
         const trip = live.get(key);
         const scheduled = start + sec;
         const item = { key: `${key}|${seq}`, route, headsign: board.headsigns[headsign], scheduled, date, time: scheduled, live: false, status: 'scheduled', bus: '' };
@@ -35,11 +40,11 @@ export function upcoming({ board, meta, realtime, now, limit = 20 }) {
     }
   }
 
-  // 시간표 갱신 직후 등, 정적 자료에 없는 실시간 트립도 빠뜨리지 않습니다.
+  // 시간표 갱신 직후나 추가 투입 버스처럼 정적 자료에 없는 실시간 운행도 빠뜨리지 않습니다.
   for (const [key, trip] of live) {
     for (const u of trip.at || []) {
       if (used.has(`${key}|${u.seq}`) || trip.canceled || u.skipped || u.noPickup || !u.time || u.time < now - GRACE) continue;
-      result.push({ key: `${key}|${u.seq}`, route: trip.route, headsign: trip.headsign, scheduled: null, date: trip.date, time: u.time, live: true, status: 'live', bus: trip.bus });
+      result.push({ key: `${key}|${u.seq}`, route: trip.route, headsign: trip.headsign, scheduled: u.scheduled ?? null, date: trip.date, time: u.time, live: true, status: 'live', bus: trip.bus });
     }
   }
   return result.sort((a, b) => a.time - b.time).slice(0, limit);
@@ -49,9 +54,9 @@ export function upcoming({ board, meta, realtime, now, limit = 20 }) {
 export function delayText(seconds) {
   if (seconds === null || seconds === undefined) return '';
   const minutes = Math.trunc(seconds / 60);
-  if (minutes >= 1) return `${minutes}분 늦음`;
-  if (minutes <= -1) return `${-minutes}분 빠름`;
-  return '정시';
+  if (minutes >= 1) return t('late', minutes);
+  if (minutes <= -1) return t('early', -minutes);
+  return t('onTime');
 }
 
 export function distance(a, b) {

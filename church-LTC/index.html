@@ -1,46 +1,44 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#123a63" />
-    <meta name="description" content="캐나다 런던(온타리오) 버스 실시간 도착, 노선, 운행 공지를 한국어로 안내합니다." />
+    <meta name="description" content="Real-time bus arrivals, routes, and service alerts for London, Ontario, in English and Korean. 캐나다 런던 버스 실시간 도착 안내." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/app-icon.svg" />
     <link rel="apple-touch-icon" href="/app-icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="런던 버스" />
-    <title>런던 버스 | 실시간 도착 안내</title>
+    <meta name="apple-mobile-web-app-title" content="London Bus" />
+    <title>London Bus | Real-time arrivals</title>
     <script>
-      for (const name of ['theme', 'text']) {
-        try { document.documentElement.dataset[name] = JSON.parse(localStorage.getItem('church-ltc-' + name)) || ''; } catch {}
-      }
+      try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('church-ltc-theme')) || ''; } catch {}
     </script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="#/">런던 버스</a>
+      <a class="brand" href="#/" data-i18n="brand">London Bus</a>
       <div class="tools">
-        <button id="textSize" type="button" aria-label="큰 글씨">가+</button>
-        <button id="theme" type="button" aria-label="다크 모드">☾</button>
+        <button id="language" type="button" data-i18n-label="switchLabel"></button>
+        <button id="theme" type="button" data-i18n-label="theme">☾</button>
       </div>
     </header>
     <main>
       <div class="map-area">
-        <div id="map" role="region" aria-label="실시간 버스 지도"></div>
-        <button id="locate" type="button" aria-label="내 주변 정류장 찾기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+        <div id="map" role="region" data-i18n-label="mapLabel"></div>
+        <button id="locate" type="button" data-i18n-label="nearby"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
         <p id="mapStatus" role="status"></p>
       </div>
       <button id="sheetHandle" type="button"></button>
       <section class="panel">
-        <nav aria-label="주요 메뉴">
-          <a href="#/" data-pages=" stop">정류장</a>
-          <a href="#/routes" data-pages="routes route">노선</a>
-          <a href="#/alerts" data-pages="alerts">공지</a>
+        <nav data-i18n-label="menu">
+          <a href="#/" data-pages=" stop" data-i18n="tabStops"></a>
+          <a href="#/routes" data-pages="routes route" data-i18n="tabRoutes"></a>
+          <a href="#/alerts" data-pages="alerts" data-i18n="tabAlerts"></a>
         </nav>
         <p id="notice" class="note error" hidden></p>
-        <div id="view"><p class="note">시간표를 불러오는 중입니다…</p></div>
-        <footer>자료: <a href="https://www.londontransit.ca/open-data/" target="_blank" rel="noreferrer">London Transit Open Data</a>. LTC 공식 서비스가 아니며, 실제 운행과 다를 수 있습니다.</footer>
+        <div id="view"><p class="note" data-i18n="scheduleLoading"></p></div>
+        <footer><span data-i18n="source"></span> <a href="https://www.londontransit.ca/open-data/" target="_blank" rel="noreferrer">London Transit Open Data</a>. <span data-i18n="disclaimer"></span></footer>
       </section>
     </main>
     <script type="module" src="/src/main.js"></script>

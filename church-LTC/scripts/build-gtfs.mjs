@@ -4,7 +4,7 @@
  *   stops.json        [id, 번호, 이름, 위도, 경도, [노선]]
  *   routes.json       노선 목록과 색상
  *   routes/<id>.json  방면별 노선 경로와 정류장
- *   stops/<id>.json   정류장별 출발 시간표
+ *   stops/<id>.json   정류장별 출발 시간표 [시각, 운행번호, 순번, 노선, 행선지, 첫 출발 시각]
  */
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
@@ -94,7 +94,7 @@ for (const trip of trips.values()) {
     const board = boards.get(stop.id);
     let index = board.headsigns.indexOf(headsign);
     if (index < 0) index = board.headsigns.push(headsign) - 1;
-    (board.services[trip.service_id] ??= []).push([stop.time, trip.trip_id, stop.seq, trip.route_id, index]);
+    (board.services[trip.service_id] ??= []).push([stop.time, trip.trip_id, stop.seq, trip.route_id, index, trip.stops[0].time]);
   }
   // 같은 방면에도 단축 운행이 섞여 있어, 가장 자주 다니는 경로를 대표로 씁니다.
   const key = `${trip.route_id}|${trip.direction_id}|${headsign}`;
