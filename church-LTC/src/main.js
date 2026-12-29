@@ -11,11 +11,13 @@ import { formatClock, formatDate, serviceDate } from './time.js';
 const REFRESH_MS = 20_000;
 const BUS_REFRESH_MS = 10_000;
 const STALE_SECONDS = 180;
+/** 지도에서 동시에 볼 수 있는 노선 수 */
+const MAX_ROUTES = 5;
 const $ = (selector) => document.querySelector(selector);
 const view = $('#view');
 const now = () => Math.floor(Date.now() / 1000);
 
-const state = { stops: [], byId: new Map(), colors: new Map(), meta: null, alerts: null, route: null, visit: 0, refresh: null, popup: null, busRequest: 0, findNearby: false };
+const state = { stops: [], byId: new Map(), colors: new Map(), meta: null, alerts: null, route: null, visit: 0, refresh: null, popup: null, buses: null, picked: [], tracked: null, lineRequest: 0, busRequest: 0, findNearby: false };
 const map = createMap($('#map'), {
   onStop: openStopPopup,
   churchPopup,
@@ -163,7 +165,7 @@ async function refreshStopPopup() {
 }
 /** 위치를 보내지 않는 버스에는 '버스 위치' 버튼을 숨깁니다. */
 function syncBusButtons() {
-  document.querySelectorAll('[data-bus]').forEach((b) => { b.hidden = !map.hasBus(b.dataset.bus); });
+  document.querySelectorAll('[data-bus]').forEach((b) => { b.hidden = !state.buses?.some((bus) => bus.label === b.dataset.bus); });
 }
 
 function arrivalsHtml(items) {
@@ -183,7 +185,62 @@ function arrivalsHtml(items) {
 }
 
 function showRoutes() {
-  view.innerHTML = `<h1>${t('routesHeading')}</h1><ul class="route-grid">${[...state.colors.keys()].map((id) => `<li>${badge(id, 'a')}</li>`).join('')}</ul>`;
+  view.innerHTML = `<h1>${t('routesHeading')}</h1><p class="note">${t('pickHelp', MAX_ROUTES)}</p>
+    <div class="picked-head"><strong id="pickedCount" aria-live="polite"></strong><button type="button" data-action="clear-routes">${t('clearPicked')}</button></div>
+    <ul class="route-grid">${[...state.colors.keys()].map((id) => `<li>${pickButton(id)}</li>`).join('')}</ul>
+    <ul class="list" id="picked"></ul>`;
+  showPicked();
+}
+
+/* ---------- 여러 노선 골라 보기 ---------- */
+function pickButton(id) {
+  const color = state.colors.get(id);
+  return `<button class="badge" type="button" data-pick="${esc(id)}" aria-label="${esc(t('route', routeName(id)))}" style="background:${color};color:${inkOn(color)}">${esc(routeName(id))}</button>`;
+}
+/** 고른 노선을 목록, 지도 위 해제 버튼, 노선 선에 반영합니다. 노선 상세 화면에서는 그 노선만 보여줍니다. */
+function showPicked({ fit = false } = {}) {
+  const { picked } = state;
+  const full = picked.length >= MAX_ROUTES;
+  const clear = $('#clearRoutes');
+  clear.hidden = !picked.length || Boolean(state.route);
+  clear.innerHTML = `${picked.map((id) => badge(id)).join('')}<span aria-hidden="true">✕</span>`;
+  for (const button of document.querySelectorAll('[data-pick]')) {
+    const on = picked.includes(button.dataset.pick);
+    button.setAttribute('aria-pressed', on);
+    button.setAttribute('aria-disabled', full && !on);
+  }
+  // 고를 때 번호판이 밀리지 않도록 개수는 위에 고정하고, 상세 링크는 아래에 둡니다.
+  if ($('#picked')) {
+    $('#pickedCount').textContent = t('pickedCount', picked.length, MAX_ROUTES);
+    $('[data-action="clear-routes"]').disabled = !picked.length;
+    $('#picked').innerHTML = picked.map((id) => `<li><a class="row" href="#/route/${esc(id)}">${badge(id)}<span class="row-main">${t('routeDetail')}</span><span aria-hidden="true">›</span></a></li>`).join('');
+  }
+  drawPicked(fit);
+}
+async function drawPicked(fit) {
+  const ids = state.route ? [] : state.picked;
+  const request = ++state.lineRequest;
+  const found = await Promise.allSettled(ids.map(getRoute));
+  if (request !== state.lineRequest) return;
+  // 오가는 방향마다 가장 자주 다니는 경로를 하나씩 그립니다. 못 받은 노선은 버스만 보입니다.
+  map.showLines(found.flatMap(({ value = [] }, i) => [0, 1]
+    .map((direction) => value.find((d) => d.direction === direction)?.path).filter(Boolean)
+    .map((path) => ({ path, color: state.colors.get(ids[i]) }))), fit);
+}
+function setPicked(ids, options) {
+  state.picked = ids;
+  state.tracked = null;
+  save('routes', ids);
+  showPicked(options);
+  renderBuses();
+}
+function pick(id) {
+  const { picked } = state;
+  if (picked.includes(id)) setPicked(picked.filter((r) => r !== id));
+  else if (picked.length < MAX_ROUTES) {
+    setPicked([...picked, id], { fit: true });
+    showBuses(true);
+  }
 }
 
 async function showRoute(id) {
@@ -239,11 +296,22 @@ async function refreshBuses() {
     buses = data.vehicles.filter((b) => now() - b.time < STALE_SECONDS);
   } catch { /* 아래에서 비웁니다: 멈춘 위치를 현재 위치처럼 보이지 않게 합니다. */ }
   if (request !== state.busRequest) return; // 늦게 도착한 이전 응답
-  const shown = (buses || []).filter((b) => !state.route || b.route === state.route);
+  state.buses = buses;
+  renderBuses();
+}
+/** 노선 상세 화면이면 그 노선, 아니면 고른 노선만 보여줍니다. '버스 위치'로 찾은 버스는 항상 보여줍니다. */
+function renderBuses() {
+  const { buses, picked, tracked } = state;
+  const only = state.route ? [state.route] : picked;
+  const shown = (buses || []).filter((b) => !only.length || only.includes(b.route) || b.label === tracked);
   map.setBuses(shown, state.colors);
   syncBusButtons();
   const route = state.route && routeName(state.route);
-  state.status = () => (!buses ? t('busesFailed') : shown.length ? t('busesRunning', shown.length, route) : t('busesNone', route));
+  state.status = () => {
+    if (!buses) return t('busesFailed');
+    if (!state.route && picked.length) return t('busesPicked', shown.filter((b) => picked.includes(b.route)).length);
+    return shown.length ? t('busesRunning', shown.length, route) : t('busesNone', route);
+  };
   showStatus();
 }
 function showStatus() {
@@ -255,6 +323,7 @@ async function navigate({ relayout = true } = {}) {
   state.visit += 1;
   state.refresh = null;
   state.route = null;
+  state.tracked = null;
   state.popup = null;
   map.clear();
   if (relayout) sheet.revealList();
@@ -265,6 +334,7 @@ async function navigate({ relayout = true } = {}) {
   });
   if (relayout && (page === 'stop' || page === 'route')) sheet.revealMap();
   const shown = ({ stop: () => showStop(id), routes: showRoutes, route: () => showRoute(id), alerts: showAlerts }[page] || showHome)();
+  if (page !== 'routes') showPicked(); // 노선 목록은 그릴 때 이미 반영했습니다.
   if (relayout) $('.panel').scrollTop = 0;
   state.refresh?.();
   refreshBuses();
@@ -313,10 +383,13 @@ async function switchLanguage() {
 $('#language').addEventListener('click', switchLanguage);
 
 view.addEventListener('click', (event) => {
+  const route = event.target.closest('[data-pick]')?.dataset.pick;
+  if (route) { pick(route); return; }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   if (button.dataset.action === 'nearby') findNearby();
   if (button.dataset.action === 'retry') navigate();
+  if (button.dataset.action === 'clear-routes') setPicked([]);
   if (button.dataset.action === 'favorite') {
     const { id } = button.dataset;
     const add = !favorites().includes(id);
@@ -330,6 +403,8 @@ document.addEventListener('click', (event) => {
   if (!bus) return;
   sheet.revealMap();
   showBuses(true);
+  state.tracked = bus;
+  renderBuses();
   map.followBus(bus);
 });
 // 이미 열린 메뉴를 다시 눌러도(주소가 그대로라도) 숨긴 창이 열리게 합니다.
@@ -348,6 +423,7 @@ function mapToggle(name, apply) {
 }
 mapToggle('zones', (on) => map.showZones(on));
 const showBuses = mapToggle('buses', (on) => { map.showBuses(on); showStatus(); });
+$('#clearRoutes').addEventListener('click', () => setPicked([]));
 $('#showChurch').addEventListener('click', () => {
   sheet.revealMap();
   map.showChurch();
@@ -375,6 +451,7 @@ async function start() {
     state.stops = stops;
     state.byId = new Map(stops.map((s) => [s.id, s]));
     state.colors = new Map(routes.map((r) => [r.id, r.color]));
+    state.picked = load('routes', []).filter((id) => state.colors.has(id)).slice(0, MAX_ROUTES);
     state.meta = meta;
   } catch {
     view.innerHTML = '<p class="note error" role="alert" data-i18n="scheduleFailed"></p>';

@@ -53,6 +53,7 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const renderer = L.canvas({ tolerance: touch ? 14 : 8 });
   const zones = drawBoundary(map);
+  const lineLayer = L.layerGroup().addTo(map);
   const pathLayer = L.layerGroup().addTo(map);
   const stopLayer = L.layerGroup().addTo(map);
   const busLayer = L.layerGroup().addTo(map);
@@ -182,7 +183,6 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
       }
       for (const [id, { marker }] of buses) if (!seen.has(id)) { marker.remove(); buses.delete(id); }
     },
-    hasBus: (label) => [...buses.values()].some((b) => b.label === label),
     followBus(label) {
       const found = [...buses].find(([, b]) => b.label === label);
       if (!found) return;
@@ -208,6 +208,13 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
       selected = stop.id;
       map.setView([stop.lat, stop.lon], 16);
       drawStops();
+    },
+    /** 골라 보는 노선들의 선. fit이면 모두 보이도록 지도를 맞춥니다. */
+    showLines(lines, fit) {
+      lineLayer.clearLayers();
+      for (const { path } of lines) L.polyline(path, { color: '#123a63', weight: 7, opacity: 0.5, interactive: false }).addTo(lineLayer);
+      for (const { path, color } of lines) L.polyline(path, { color, weight: 4, interactive: false }).addTo(lineLayer);
+      if (fit && lines.length) { following = null; map.fitBounds(L.latLngBounds(lines.flatMap(({ path }) => path)), { padding: [24, 24] }); }
     },
     showRoute(path, color, list) {
       routeStops = list;
