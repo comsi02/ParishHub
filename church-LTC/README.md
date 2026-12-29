@@ -11,6 +11,8 @@
 
 런던 한인성당(258 Clarke Rd)은 지도에 항상 표시됩니다. 위치와 그림은 `src/church.js`에 있습니다. 런던시 경계(`src/london-boundary.json`)는 OpenStreetMap 자료입니다.
 
+지도는 네 구역으로 나뉩니다. 1구역은 Adelaide St 동쪽, 2구역은 Adelaide~Richmond, 3구역은 Richmond~Wonderland, 4구역은 Wonderland Rd 서쪽입니다. 구역 모양(`src/london-zones.json`)은 OpenStreetMap 도로를 따르고, 도로가 끊긴 곳은 같은 방향으로 이어 점선으로 표시합니다.
+
 정보창은 ✕ 버튼으로 닫고 지도 위 버튼으로 다시 열 수 있습니다. 휴대폰에서는 손잡이를 끌어 지도와 목록의 비율을 바꾸거나 지도만 볼 수 있고, 홈 화면에 추가하면 앱처럼 열립니다.
 
 ## 로컬 실행

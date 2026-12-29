@@ -7,6 +7,7 @@ import { esc, inkOn, routeName } from './format.js';
 import { t } from './i18n.js';
 import { predict, track } from './predict.js';
 import { delayText, distance } from './schedule.js';
+import { drawZones } from './zones.js';
 import { StopMarker, selectedStopIcon, stopStyle } from './stop-marker.js';
 
 const LONDON = [42.9849, -81.2453];
@@ -36,9 +37,11 @@ function drawBoundary(map) {
   const renderer = L.svg({ pane: 'city', padding: 0.5 });
   const options = { renderer, pane: 'city', interactive: false, smoothFactor: 0.5 };
   const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+  const zones = drawZones(map, options);
   L.polygon([world, boundary], { ...options, stroke: false, className: 'city-outside', fillOpacity: 1 }).addTo(map);
   L.polygon(boundary, { ...options, fill: false, weight: 7, className: 'city-glow' }).addTo(map);
   L.polygon(boundary, { ...options, fill: false, weight: 3, className: 'city-line' }).addTo(map);
+  return zones;
 }
 
 export function createMap(element, { onStop, onRoute, churchPopup }) {
@@ -47,7 +50,7 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
   const basemap = addBasemap(map, document.documentElement.dataset.theme === 'dark');
   const touch = matchMedia('(pointer: coarse)').matches;
   const renderer = L.canvas({ tolerance: touch ? 14 : 8 });
-  drawBoundary(map);
+  const zones = drawBoundary(map);
   const pathLayer = L.layerGroup().addTo(map);
   const stopLayer = L.layerGroup().addTo(map);
   const busLayer = L.layerGroup().addTo(map);
@@ -146,7 +149,7 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
     setDark(dark) { basemap.setDark(dark); drawStops(); },
     getPosition: () => ({ center: map.getCenter(), zoom: map.getZoom() }),
     setPosition({ center, zoom }) { map.setView(center, zoom, { animate: false }); },
-    relabel() { church.setTooltipContent(churchName); },
+    relabel() { zones.relabel(); church.setTooltipContent(churchName); },
     showChurch() {
       following = null;
       map.setView([CHURCH.lat, CHURCH.lon], 16, { animate: false });

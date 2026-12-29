@@ -88,6 +88,20 @@ a.badge:hover { box-shadow:0 0 0 2px var(--navy); }
 .alert p { margin:.6rem 0 0; white-space:pre-line; font-size:.925rem; }
 footer { margin-top:2rem; padding-top:.8rem; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; }
 .is-far .bus > * { scale:.55; }
+.zone-1 { --zone:#d9480f; } .zone-2 { --zone:#1c7ed6; } .zone-3 { --zone:#2b8a3e; } .zone-4 { --zone:#ae3ec9; }
+.zone { fill:var(--zone); opacity:.13; }
+.zone-edge-glow { stroke:#fff; stroke-opacity:.85; }
+.zone-edge { stroke:#33415c; }
+.zone-edge-extended { stroke-dasharray:3 8; }
+.leaflet-zoneLabels-pane { z-index:590; } /* 정류장 위, 버스 아래 */
+.is-far .leaflet-zoneLabels-pane { z-index:610; } /* 멀리서는 작은 버스 위 */
+.zone-label { color:var(--zone); font:800 26px/40px system-ui,sans-serif; text-align:center; white-space:nowrap; -webkit-text-stroke:5px #fff; paint-order:stroke; }
+.zone-label-1 { --zone:#b93a08; } .zone-label-2 { --zone:#1864ab; } .zone-label-3 { --zone:#237032; } .zone-label-4 { --zone:#8f2ba8; }
+[data-theme="dark"] .zone { opacity:.2; }
+[data-theme="dark"] .zone-edge-glow { stroke:#0d1a29; }
+[data-theme="dark"] .zone-edge { stroke:#e3ebf5; }
+[data-theme="dark"] .zone-label { -webkit-text-stroke-color:#0d1a29; }
+[data-theme="dark"] .zone-label-1 { --zone:#ffa071; } [data-theme="dark"] .zone-label-2 { --zone:#86c5ff; } [data-theme="dark"] .zone-label-3 { --zone:#83dc97; } [data-theme="dark"] .zone-label-4 { --zone:#e6a3f5; }
 .city-outside { fill:rgba(42,58,78,.22); }
 .city-glow { stroke:#fff; stroke-opacity:.85; }
 .city-line { stroke:#6a35b0; stroke-dasharray:12 6; }
