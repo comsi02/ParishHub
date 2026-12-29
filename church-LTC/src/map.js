@@ -8,6 +8,7 @@ import { esc, inkOn, routeName } from './format.js';
 import { t } from './i18n.js';
 import { delayText, distance } from './schedule.js';
 import { drawZones } from './zones.js';
+import { SCHOOLS, schoolIcon } from './schools.js';
 import { StopMarker, selectedStopIcon, stopStyle } from './stop-marker.js';
 
 const LONDON = [42.9849, -81.2453];
@@ -46,7 +47,7 @@ function drawBoundary(map) {
   return zones;
 }
 
-export function createMap(element, { onStop, onRoute, churchPopup }) {
+export function createMap(element, { onStop, onRoute, churchPopup, schoolPopup }) {
   const map = L.map(element, { zoomControl: false, maxZoom: 19 }).setView(LONDON, 14);
   L.control.zoom({ position: 'topright' }).addTo(map);
   const basemap = addBasemap(map, document.documentElement.dataset.theme === 'dark');
@@ -58,19 +59,25 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
   const stopLayer = L.layerGroup().addTo(map);
   const busLayer = L.layerGroup().addTo(map);
   const focusLayer = L.layerGroup().addTo(map);
-  const churchName = () => esc(t('church'));
-  const church = L.marker([CHURCH.lat, CHURCH.lon], { icon: churchIcon(), zIndexOffset: 400, alt: CHURCH.address })
-    .bindTooltip(churchName, { permanent: true, direction: 'bottom', offset: [0, 2], className: 'church-label' })
-    .bindPopup(churchPopup, { minWidth: 220, maxWidth: 280, className: 'stop-popup', autoPanPaddingTopLeft: [10, 20] })
+  /** 정류장·버스와 별도로 늘 보이는 장소. name은 언어가 바뀌면 다시 부릅니다. */
+  const addPlace = ({ lat, lon, address }, icon, className, name, popup) => L.marker([lat, lon], { icon, zIndexOffset: 400, alt: address })
+    .bindTooltip(name, { permanent: true, direction: 'bottom', offset: [0, 2], className: `place-label ${className}` })
+    .bindPopup((marker) => popup(marker.getLatLng()), { className: 'stop-popup', autoPanPaddingTopLeft: [10, 20] })
     .addTo(map);
+  const churchName = () => esc(t('church'));
+  const schools = SCHOOLS.map((school) => addPlace(school, schoolIcon(), 'school-label', () => esc(school.name), schoolPopup(school)));
+  const church = addPlace(CHURCH, churchIcon(), 'church-label', churchName, churchPopup);
   // 지도가 작으면 팝업 안에서 스크롤합니다.
-  const fitChurchPopup = () => Object.assign(church.getPopup().options, { maxHeight: Math.max(140, element.clientHeight - 80), maxWidth: Math.min(280, element.clientWidth - 70) });
-  fitChurchPopup();
-  map.on('resize', fitChurchPopup);
+  const fitPlacePopups = () => {
+    for (const place of [church, ...schools]) Object.assign(place.getPopup().options, { minWidth: 220, maxHeight: Math.max(140, element.clientHeight - 80), maxWidth: Math.min(280, element.clientWidth - 70) });
+  };
+  fitPlacePopups();
+  map.on('resize', fitPlacePopups);
   const adaptToZoom = () => {
     const far = map.getZoom() <= FAR_ZOOM;
     element.classList.toggle('is-far', far);
     church.setZIndexOffset(far ? 2000 : 400);
+    for (const school of schools) school.setZIndexOffset(far ? 1500 : 400);
   };
   map.on('zoomend', adaptToZoom);
   const buses = new Map();

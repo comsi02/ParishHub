@@ -122,9 +122,12 @@ footer { margin-top:2rem; padding-top:.8rem; border-top:1px solid var(--line); c
 [data-theme="dark"] .city-outside { fill:rgba(96,122,156,.3); }
 [data-theme="dark"] .city-glow { stroke:#0d1a29; }
 [data-theme="dark"] :is(.city-line,.zone-town) { stroke:#c9a4ff; }
-.church svg { display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
-.leaflet-container .church-label { padding:.1rem .5rem; border:0; border-radius:6px; background:#a3213f; color:#fff; font-size:.8rem; font-weight:700; }
-.church-label::before { display:none; }
+.church svg,.school svg { display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.leaflet-container .place-label { padding:.1rem .5rem; border:0; border-radius:6px; background:#a3213f; color:#fff; font-size:.8rem; font-weight:700; }
+.leaflet-container .school-label { padding:0 .4rem; background:#0b6b70; font-size:.72rem; }
+.is-far .school svg { scale:.8; transform-origin:50% 100%; }
+.is-far .school-label { padding:0 .3rem; font-size:.64rem; }
+.place-label::before { display:none; }
 .stop-popup h2 { margin:.6rem 0 0; font-size:.875rem; }
 .bus { --edge:#14202e; }
 [data-theme="dark"] .bus { --edge:#fff; }

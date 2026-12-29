@@ -5,6 +5,7 @@
 import L from 'leaflet';
 import { CHURCH } from './church.js';
 import { t } from './i18n.js';
+import { SCHOOLS } from './schools.js';
 import data from './london-zones.json';
 import stThomas from './st-thomas-boundary.json';
 
@@ -46,7 +47,7 @@ export function drawZones(map, options) {
   /** 확대해도 어느 구역인지 알 수 있게, 화면에 보이는 부분의 가장 넓은 곳에 이름표를 놓습니다. */
   function placeLabels() {
     const { x: width, y: height } = map.getSize();
-    const church = map.latLngToContainerPoint([CHURCH.lat, CHURCH.lon]);
+    const places = [CHURCH, ...SCHOOLS].map(({ lat, lon }) => map.latLngToContainerPoint([lat, lon]));
     const best = labels.map(() => ({ size: MIN_WIDTH }));
     for (const row of ROWS) {
       const y = height * row;
@@ -56,8 +57,8 @@ export function drawZones(map, options) {
         const next = x > width ? 0 : areaAt([lat, lng]);
         if (next === area) continue;
         const middle = (x + start) / 2;
-        const behindChurch = Math.abs(middle - church.x) < 120 && y > church.y - 85 && y < church.y + 50;
-        const size = Math.min(x - start, 300) * (behindChurch ? 0.2 : 1);
+        const behindPlace = places.some((p) => Math.abs(middle - p.x) < 120 && y > p.y - 85 && y < p.y + 50);
+        const size = Math.min(x - start, 300) * (behindPlace ? 0.2 : 1);
         // 비슷하게 넓으면 앞의 높이를 유지합니다.
         if (area && size > best[area - 1].size * (best[area - 1].at ? 1.25 : 1)) best[area - 1] = { size, width: x - start, at: [middle, y] };
         [area, start] = [next, x];

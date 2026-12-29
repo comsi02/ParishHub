@@ -20,7 +20,8 @@ const now = () => Math.floor(Date.now() / 1000);
 const state = { stops: [], byId: new Map(), colors: new Map(), meta: null, alerts: null, route: null, visit: 0, refresh: null, popup: null, buses: null, picked: [], tracked: null, lineRequest: 0, busRequest: 0, findNearby: false };
 const map = createMap($('#map'), {
   onStop: openStopPopup,
-  churchPopup,
+  churchPopup: placePopup({ ...CHURCH, title: () => t('churchFull'), site: 'churchSite', count: 2 }),
+  schoolPopup: (school) => placePopup({ ...school, title: () => school.name, site: 'schoolSite', count: 3 }),
   onRoute: (id) => { location.hash = `#/route/${id}`; },
 });
 
@@ -135,11 +136,13 @@ async function loadArrivals(id, route = null) {
 const freshnessText = (live) => (live ? t('liveAsOf', formatClock(live.timestamp)) : t('liveStale'));
 
 /* ---------- 성당 ---------- */
-function churchPopup() {
-  const near = nearestStops([CHURCH.lat, CHURCH.lon], 2);
-  return `<strong class="popup-title">${esc(t('churchFull'))}</strong><small>${esc(CHURCH.address)}</small>
-    <h2>${t('churchStops')}</h2><ul class="list">${near.map(({ s, d }) => stopRow(s, distanceText(d))).join('')}</ul>
-    <a href="${CHURCH.url}" target="_blank" rel="noreferrer">${t('churchSite')} ↗</a>`;
+function placePopup({ title, address, url, site, count }) {
+  return ({ lat, lng }) => {
+    const near = nearestStops([lat, lng], count);
+    return `<strong class="popup-title">${esc(title())}</strong><small>${esc(address)}</small>
+    <h2>${t('nearestStops')}</h2><ul class="list">${near.map(({ s, d }) => stopRow(s, distanceText(d))).join('')}</ul>
+    <a href="${url}" target="_blank" rel="noreferrer">${esc(t(site))} ↗</a>`;
+  };
 }
 
 /* ---------- 지도에서 누른 정류장 ---------- */

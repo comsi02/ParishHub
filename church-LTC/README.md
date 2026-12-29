@@ -9,7 +9,7 @@
 
 화면 문구는 `src/i18n.js`에 있습니다. 처음에는 브라우저 언어를 따르고(한국어가 아니면 영어), 오른쪽 위 버튼으로 바꾸면 선택을 기억합니다. 정류장 이름, 행선지, 공지 본문은 LTC가 제공하는 영어 그대로입니다.
 
-런던 한인성당(258 Clarke Rd)은 지도에 항상 표시됩니다. 위치와 그림은 `src/church.js`에 있습니다. 런던시 경계(`src/london-boundary.json`)는 OpenStreetMap 자료입니다.
+런던 한인성당(258 Clarke Rd)은 지도에 항상 표시됩니다. 위치와 그림은 `src/church.js`에 있습니다. Fanshawe College와 Western University도 표시합니다(`src/schools.js`). 런던시 경계(`src/london-boundary.json`)는 OpenStreetMap 자료입니다.
 
 지도는 네 구역으로 나뉩니다('구역' 버튼으로 켜고 끔). 1구역은 Adelaide St와 그 남쪽 Sise Rd의 동쪽, 2구역은 Adelaide·Sise~Richmond, 3구역은 Richmond~Wonderland(Richmond St가 끝나는 남쪽은 Horton, Wharncliffe, Southdale, White Oak Rd가 2·3구역 경계), 4구역은 Wonderland Rd 서쪽입니다. 런던 남쪽의 세인트토마스시(`src/st-thomas-boundary.json`)도 1구역입니다. 구역 모양(`src/london-zones.json`)은 OpenStreetMap 도로를 따르고, 도로가 끊긴 곳은 같은 방향으로 이어 점선으로 표시합니다.
 
