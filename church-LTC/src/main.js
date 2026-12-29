@@ -5,6 +5,7 @@ import { esc, inkOn, routeName } from './format.js';
 import { getLang, setLang, t } from './i18n.js';
 import { createMap } from './map.js';
 import { delayText, distance, searchStops, upcoming } from './schedule.js';
+import { measure } from './predict.js';
 import { createSheet } from './sheet.js';
 import { formatClock, formatDate, serviceDate } from './time.js';
 
@@ -231,16 +232,36 @@ function showAlerts() {
 async function loadAlerts() {
   try { state.alerts = (await getAlerts()).alerts; } catch { /* 이전 공지를 유지 */ }
 }
+/** 버스가 따라갈 노선별 경로. 운행 중인 노선만 한 번씩 받습니다. */
+const patterns = new Map();
+async function loadPatterns(ids) {
+  await Promise.all(ids.filter((id) => !patterns.has(id)).map(async (id) => {
+    try {
+      const directions = await getRoute(id);
+      patterns.set(id, directions.map(({ headsign, direction, path }) => ({ headsign, direction, path: measure(path) })));
+    } catch { /* 경로가 없으면 받은 위치 그대로 보여주고, 다음 갱신 때 다시 받습니다. */ }
+  }));
+}
+/** 기기 시계가 틀리면 버스를 엉뚱한 곳에 그리므로, 자료 시각과 맞지 않을 때는 자료 시각을 기준으로 삼습니다. */
+function clockFor(timestamp) {
+  const skew = Date.now() / 1000 - timestamp;
+  const fix = skew < -3 || skew > 40 ? skew - 8 : 0;
+  return () => Date.now() / 1000 - fix;
+}
 async function refreshBuses() {
   const request = ++state.busRequest;
   let buses = null;
+  let clock = () => Date.now() / 1000;
   try {
     const data = await getVehicles();
-    buses = data.vehicles.filter((b) => now() - b.time < STALE_SECONDS);
+    clock = clockFor(data.timestamp);
+    buses = data.vehicles.filter((b) => clock() - b.time < STALE_SECONDS);
+    // 경로가 늦더라도 버스 표시는 오래 미루지 않습니다.
+    await Promise.race([loadPatterns([...new Set(buses.map((b) => b.route))]), new Promise((done) => { setTimeout(done, 1500); })]);
   } catch { /* 아래에서 비웁니다: 멈춘 위치를 현재 위치처럼 보이지 않게 합니다. */ }
   if (request !== state.busRequest) return; // 늦게 도착한 이전 응답
   const shown = (buses || []).filter((b) => !state.route || b.route === state.route);
-  map.setBuses(shown, state.colors);
+  map.setBuses(shown, state.colors, patterns, clock);
   syncBusButtons();
   const route = state.route && routeName(state.route);
   $('#mapStatus').textContent = !buses ? t('busesFailed') : shown.length ? t('busesRunning', shown.length, route) : t('busesNone', route);
@@ -372,6 +393,12 @@ async function start() {
   setInterval(refreshArrivals, REFRESH_MS);
   setInterval(refreshMap, BUS_REFRESH_MS);
   setInterval(() => { if (!document.hidden) loadAlerts(); }, 300_000);
-  document.addEventListener('visibilitychange', () => { refreshArrivals(); refreshMap(); });
+  const openedAt = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    // 오래 열어 둔 화면은 밤사이 바뀐 시간표를 받도록 새로 엽니다.
+    if (!document.hidden && navigator.onLine && Date.now() - openedAt > 12 * 3600_000) return location.reload();
+    refreshArrivals();
+    refreshMap();
+  });
 }
 start();

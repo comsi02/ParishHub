@@ -3,7 +3,7 @@
 캐나다 런던(온타리오)의 버스 도착 정보를 한국어와 영어로 보여주는 Vite 앱입니다. London Transit Commission(LTC)의 공개 데이터를 사용하며 API 키가 필요 없습니다.
 
 - **정류장**: 번호·거리 이름 검색, 내 주변 정류장, 즐겨찾기, 실시간 도착(20초마다 갱신)
-- **지도**: 버스 위치를 10초마다 받아 부드럽게 이동 표시, 정류장을 누르면 다음 버스, '버스 위치'로 버스 따라가기
+- **지도**: 버스의 현재 위치를 추정해 노선을 따라 이동 표시, 정류장을 누르면 다음 버스, '버스 위치'로 버스 따라가기
 - **노선**: 방면별 경로와 정류장, 운행 중인 버스 위치
 - **공지**: 우회 운행과 정류장 폐쇄(LTC 영어 원문)
 
@@ -17,7 +17,7 @@
 
 ```bash
 npm install
-npm run gtfs   # 시간표 내려받기 (처음 한 번, 이후 시간표가 바뀔 때)
+npm run gtfs   # 시간표 내려받기 (처음 한 번)
 npm run dev    # http://localhost:5176
 npm test
 ```
@@ -26,7 +26,7 @@ npm test
 
 | 자료 | 원본 | 사용 방식 |
 | --- | --- | --- |
-| 시간표·정류장·노선 | `https://www.londontransit.ca/gtfsfeed/google_transit.zip` | `npm run gtfs`가 `public/gtfs/`에 JSON으로 변환 (git 제외) |
+| 시간표·정류장·노선 | `https://www.londontransit.ca/gtfsfeed/google_transit.zip` | `functions/gtfs.js`가 JSON으로 변환. 로컬은 `npm run gtfs`로 `public/gtfs/`에 저장 (git 제외) |
 | 도착 예측·위치·공지 | `http://gtfs.ltconline.ca/` (GTFS-Realtime JSON) | `/api/ltc/*` 프록시 |
 
 실시간 원본은 HTTP 전용이고 CORS 헤더가 없어 브라우저가 직접 읽을 수 없습니다. `functions/ltc.js`가 이를 중계하며, 개발 서버와 Cloud Function이 같은 코드를 씁니다.
@@ -36,9 +36,16 @@ npm test
 - 실시간 피드에는 운행 중인 트립만 있고, 지나간 정류장은 빠집니다. 그래서 `src/schedule.js`가 시간표와 합칩니다.
 - `delay` 값이 0으로 잘못 나올 때가 있어, 예측 시각과 `schedule_time`의 차이로 지연을 계산합니다.
 - 추가 투입된 버스는 정규 운행과 `trip_id`가 같고 `start_time`만 다릅니다. 게다가 ADDED와 DUPLICATED로 두 번 실려 옵니다. 운행은 `trip_id + start_date + start_time`으로 구분합니다.
+- 버스는 위치를 약 30초마다 보내므로 받은 위치는 이미 지난 위치입니다. `src/predict.js`가 속도와 노선 경로로 현재 위치를 추정합니다. 경로를 벗어난 버스(우회 등)는 받은 위치 그대로 둡니다.
 - 예측이 3분 넘게 갱신되지 않으면 시간표 기준으로 바꾸고 화면에 알립니다.
 
-**시간표에는 유효기간이 있습니다.** LTC가 새 시간표를 내면 `npm run gtfs` 후 다시 배포해야 합니다. `npm run deploy`는 매번 최신 시간표를 받습니다.
+### 시간표 자동 갱신
+
+Cloud Function `updateGtfs`가 매일 새벽 3시 30분(런던 시각)에 LTC 파일을 확인하고, 바뀌었으면 운영 사이트의 `/gtfs/` 파일만 교체합니다(`functions/publish.js`).
+
+- LTC는 새 시간표를 시작일보다 몇 주 먼저 올리며 그 파일에는 이전 시간표가 없습니다. 그래서 시작일까지 기다렸다가 바꿉니다. `npm run gtfs`도 같은 규칙을 따라, 시작 전이면 운영 중인 시간표를 가져옵니다.
+- 정류장 수가 절반 아래로 줄면 잘못된 자료로 보고 바꾸지 않습니다. 실패하면 세 번까지 다시 시도합니다.
+- 결과는 `firebase functions:log --only updateGtfs`로 볼 수 있습니다. 실패 알림은 따로 보내지 않습니다.
 
 ## 배포
 

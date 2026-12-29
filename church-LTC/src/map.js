@@ -5,6 +5,7 @@ import boundary from './london-boundary.json';
 import { CHURCH, churchIcon } from './church.js';
 import { esc, inkOn, routeName } from './format.js';
 import { t } from './i18n.js';
+import { predict, track } from './predict.js';
 import { delayText, distance } from './schedule.js';
 import { StopMarker, selectedStopIcon, stopStyle } from './stop-marker.js';
 
@@ -12,10 +13,10 @@ const LONDON = [42.9849, -81.2453];
 const STOP_ZOOM = 14;
 /** 이 단계까지 축소하면 도시 전체를 보는 것으로 보고 버스를 작게 그립니다. */
 const FAR_ZOOM = 12;
-/** 새 위치를 받으면 다음 갱신 때까지 이 시간에 걸쳐 옮깁니다. */
-const GLIDE_MS = 10_000;
-/** 이보다 멀리 떨어지면 이동이 아니라 위치 보정으로 보고 바로 옮깁니다. */
-const JUMP_METERS = 1500;
+/** 새 위치를 받으면 추정과 어긋난 만큼을 이 시간에 걸쳐 부드럽게 바로잡습니다. */
+const CORRECT_MS = 2500;
+/** 이보다 많이 어긋나면 미끄러뜨리지 않고 바로 옮깁니다. */
+const JUMP_METERS = 500;
 const FRAME_MS = 50;
 const BUS_SIZE = [40, 28];
 
@@ -73,6 +74,7 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
   let following = null;
   let zooming = false;
   let lastFrame = 0;
+  let serverNow = () => Date.now() / 1000;
   const stillness = matchMedia('(prefers-reduced-motion: reduce)');
   const stopPopup = L.popup({ minWidth: 220, maxWidth: 280, className: 'stop-popup', autoPanPaddingTopLeft: [10, 50] });
 
@@ -98,15 +100,24 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
   map.on('zoomend', () => { zooming = false; });
   map.on('dragstart', () => { following = null; });
 
+  /** 추정 위치에 놓습니다. shift는 직전 화면 위치와의 차이로, 점점 줄어 0이 됩니다. */
+  function place(bus) {
+    const { point, heading } = predict(bus.motion, serverNow());
+    const left = bus.shift ? Math.max(0, 1 - (performance.now() - bus.shiftAt) / CORRECT_MS) : 0;
+    if (!left) bus.shift = null;
+    const spot = left ? point.map((v, i) => v + bus.shift[i] * left * left) : point;
+    if (bus.spot?.[0] !== spot[0] || bus.spot?.[1] !== spot[1]) bus.marker.setLatLng(spot);
+    bus.spot = spot;
+    if (bus.heading !== heading) bus.marker.getElement()?.querySelector('svg')?.setAttribute('style', headingStyle(heading));
+    bus.heading = heading;
+  }
+
   function glide(time) {
     requestAnimationFrame(glide);
-    if (zooming || time - lastFrame < FRAME_MS) return;
+    if (zooming || stillness.matches || time - lastFrame < FRAME_MS) return;
     lastFrame = time;
     for (const [id, bus] of buses) {
-      if (!bus.to) continue;
-      const t = Math.min(1, (performance.now() - bus.start) / GLIDE_MS);
-      bus.marker.setLatLng([0, 1].map((i) => bus.from[i] + (bus.to[i] - bus.from[i]) * t));
-      if (t === 1) bus.to = null;
+      place(bus);
       if (id === following) map.panTo(bus.marker.getLatLng(), { animate: false });
     }
   }
@@ -118,11 +129,12 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
     return stop.id === selected ? 46 : pole ? sign + pole : sign / 2;
   }
 
-  function moveBus(bus, target) {
-    const { lat, lng } = bus.marker.getLatLng();
-    const from = [lat, lng];
-    if (stillness.matches || distance(from, target) > JUMP_METERS) { bus.to = null; bus.marker.setLatLng(target); return; }
-    Object.assign(bus, { from, to: target, start: performance.now() });
+  function moveBus(bus, motion) {
+    bus.motion = motion;
+    const { point } = predict(motion, serverNow());
+    const smooth = !stillness.matches && bus.spot && distance(bus.spot, point) < JUMP_METERS;
+    bus.shift = smooth ? bus.spot.map((v, i) => v - point[i]) : null;
+    bus.shiftAt = performance.now();
   }
   element.addEventListener('click', (event) => {
     const route = event.target.closest('[data-map-route]')?.dataset.mapRoute;
@@ -142,30 +154,36 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
     },
     resize() { map.invalidateSize({ animate: false }); },
     setStops(list) { stops = list; drawStops(); },
-    setBuses(list, colors) {
+    /** patterns는 노선별 경로, clock은 서버 기준 현재 시각(초)을 주는 함수입니다. */
+    setBuses(list, colors, patterns, clock) {
+      serverNow = clock;
       const seen = new Set();
       for (const bus of list) {
         seen.add(bus.id);
         const color = colors.get(bus.route) || '#123a63';
-        const html = `<svg viewBox="0 0 20 20" style="${headingStyle(bus.bearing)}" aria-hidden="true"><path d="M10 2 18 17 10 13 2 17Z"/></svg><b style="background:${color};color:${inkOn(color)}">${esc(routeName(bus.route))}</b>`;
+        const html = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 18 17 10 13 2 17Z"/></svg><b style="background:${color};color:${inkOn(color)}">${esc(routeName(bus.route))}</b>`;
         const icon = () => L.divIcon({ className: 'bus', iconSize: BUS_SIZE, popupAnchor: [0, -20], html });
-        const popup = `<strong>${esc(t('routeShort', routeName(bus.route)))}</strong> ${esc(bus.headsign)}<br>${esc([delayText(bus.delay), t('vehicle', bus.label)].filter(Boolean).join(' · '))}<br><button type="button" data-map-route="${esc(bus.route)}">${t('viewRoute')}</button>`;
+        const popup = `<strong>${esc(t('routeShort', routeName(bus.route)))}</strong> ${esc(bus.headsign)}<br>${esc([delayText(bus.delay), t('vehicle', bus.label)].filter(Boolean).join(' · '))}<br><small>${t('estimated')}</small><br><button type="button" data-map-route="${esc(bus.route)}">${t('viewRoute')}</button>`;
         const title = t('busTitle', routeName(bus.route));
-        const position = [bus.lat, bus.lon];
         const known = buses.get(bus.id);
         if (!known) {
-          const marker = L.marker(position, { icon: icon(), title, zIndexOffset: 500 }).bindPopup(popup).addTo(busLayer);
+          const motion = track(bus, patterns.get(bus.route));
+          const marker = L.marker(motion.point, { icon: icon(), title, zIndexOffset: 500 }).bindPopup(popup).addTo(busLayer);
           // 열린 뒤에도 autoPan이 켜져 있으면 버스가 움직일 때마다 지도를 끌고 가 사용자가 지도를 옮길 수 없습니다.
           marker.on('popupopen', ({ popup: opened }) => { opened.options.autoPan = false; });
           marker.on('popupclose', ({ popup: closed }) => { closed.options.autoPan = true; following = null; });
-          buses.set(bus.id, { marker, html, popup, title, label: bus.label, time: bus.time, to: null });
+          const added = { marker, motion, html, popup, title, label: bus.label };
+          buses.set(bus.id, added);
+          place(added);
           continue;
         }
-        if (known.html !== html) known.marker.setIcon(icon());
+        if (known.html !== html) { known.marker.setIcon(icon()); known.heading = null; }
         if (known.title !== title) known.marker.getElement().title = title;
         if (known.popup !== popup) known.marker.setPopupContent(popup);
-        if (known.time !== bus.time) moveBus(known, position);
-        Object.assign(known, { html, popup, title, label: bus.label, time: bus.time });
+        // 경로를 늦게 받은 버스는 같은 위치라도 다시 계산합니다.
+        if (known.motion.time !== bus.time || (!known.motion.path && patterns.has(bus.route))) moveBus(known, track(bus, patterns.get(bus.route), known.motion));
+        Object.assign(known, { html, popup, title, label: bus.label });
+        if (stillness.matches) place(known);
       }
       for (const [id, { marker }] of buses) if (!seen.has(id)) { marker.remove(); buses.delete(id); }
     },
