@@ -122,8 +122,6 @@ export function slimVehicles(data, tripData) {
         lat: v.position.latitude,
         lon: v.position.longitude,
         bearing: v.position.bearing,
-        speed: v.position.speed,
-        direction: v.trip.direction_id,
         time: v.timestamp,
         headsign: text(update?.trip_properties?.trip_headsign),
         delay: currentDelay(update, data.header.timestamp),
