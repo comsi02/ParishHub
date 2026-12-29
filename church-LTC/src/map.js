@@ -2,6 +2,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { addBasemap } from './basemap.js';
 import boundary from './london-boundary.json';
+import stThomas from './st-thomas-boundary.json';
 import { CHURCH, churchIcon } from './church.js';
 import { esc, inkOn, routeName } from './format.js';
 import { t } from './i18n.js';
@@ -37,7 +38,9 @@ function drawBoundary(map) {
   const options = { renderer, pane: 'city', interactive: false, smoothFactor: 0.5 };
   const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
   const zones = drawZones(map, options);
-  L.polygon([world, boundary], { ...options, stroke: false, className: 'city-outside', fillOpacity: 1 }).addTo(map);
+  L.polygon([world, boundary, stThomas], { ...options, stroke: false, className: 'city-outside', fillOpacity: 1 }).addTo(map);
+  // 구역 표시를 끄면 세인트토마스도 바깥처럼 덮습니다.
+  L.polygon(stThomas, { ...options, stroke: false, className: 'city-outside town-cover', fillOpacity: 1 }).addTo(map);
   L.polygon(boundary, { ...options, fill: false, weight: 7, className: 'city-glow' }).addTo(map);
   L.polygon(boundary, { ...options, fill: false, weight: 3, className: 'city-line' }).addTo(map);
   return zones;
@@ -138,6 +141,13 @@ export function createMap(element, { onStop, onRoute, churchPopup }) {
     getPosition: () => ({ center: map.getCenter(), zoom: map.getZoom() }),
     setPosition({ center, zoom }) { map.setView(center, zoom, { animate: false }); },
     relabel() { zones.relabel(); church.setTooltipContent(churchName); },
+    showZones(on) { element.classList.toggle('zones-off', !on); },
+    showBuses(on) {
+      element.classList.toggle('buses-off', !on);
+      if (on) return;
+      following = null;
+      for (const { marker } of buses.values()) marker.closePopup();
+    },
     showChurch() {
       following = null;
       map.setView([CHURCH.lat, CHURCH.lon], 16, { animate: false });

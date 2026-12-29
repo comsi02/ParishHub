@@ -3,7 +3,7 @@
 캐나다 런던(온타리오)의 버스 도착 정보를 한국어와 영어로 보여주는 Vite 앱입니다. London Transit Commission(LTC)의 공개 데이터를 사용하며 API 키가 필요 없습니다.
 
 - **정류장**: 번호·거리 이름 검색, 내 주변 정류장, 즐겨찾기, 실시간 도착(20초마다 갱신)
-- **지도**: 버스 위치를 10초마다 받아 부드럽게 이동 표시, 정류장을 누르면 다음 버스, '버스 위치'로 버스 따라가기
+- **지도**: 버스 위치를 10초마다 받아 부드럽게 이동 표시, 정류장을 누르면 다음 버스, '버스 위치'로 버스 따라가기, '버스' 버튼으로 표시를 켜고 끔
 - **노선**: 방면별 경로와 정류장, 운행 중인 버스 위치
 - **공지**: 우회 운행과 정류장 폐쇄(LTC 영어 원문)
 
@@ -11,7 +11,7 @@
 
 런던 한인성당(258 Clarke Rd)은 지도에 항상 표시됩니다. 위치와 그림은 `src/church.js`에 있습니다. 런던시 경계(`src/london-boundary.json`)는 OpenStreetMap 자료입니다.
 
-지도는 네 구역으로 나뉩니다. 1구역은 Adelaide St 동쪽, 2구역은 Adelaide~Richmond, 3구역은 Richmond~Wonderland, 4구역은 Wonderland Rd 서쪽입니다. 구역 모양(`src/london-zones.json`)은 OpenStreetMap 도로를 따르고, 도로가 끊긴 곳은 같은 방향으로 이어 점선으로 표시합니다.
+지도는 네 구역으로 나뉩니다('구역' 버튼으로 켜고 끔). 1구역은 Adelaide St와 그 남쪽 Sise Rd의 동쪽, 2구역은 Adelaide·Sise~Richmond, 3구역은 Richmond~Wonderland(Richmond St가 끝나는 남쪽은 Horton, Wharncliffe, Southdale, White Oak Rd가 2·3구역 경계), 4구역은 Wonderland Rd 서쪽입니다. 런던 남쪽의 세인트토마스시(`src/st-thomas-boundary.json`)도 1구역입니다. 구역 모양(`src/london-zones.json`)은 OpenStreetMap 도로를 따르고, 도로가 끊긴 곳은 같은 방향으로 이어 점선으로 표시합니다.
 
 정보창은 ✕ 버튼으로 닫고 지도 위 버튼으로 다시 열 수 있습니다. 휴대폰에서는 손잡이를 끌어 지도와 목록의 비율을 바꾸거나 지도만 볼 수 있고, 홈 화면에 추가하면 앱처럼 열립니다.
 

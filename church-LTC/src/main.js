@@ -243,7 +243,11 @@ async function refreshBuses() {
   map.setBuses(shown, state.colors);
   syncBusButtons();
   const route = state.route && routeName(state.route);
-  $('#mapStatus').textContent = !buses ? t('busesFailed') : shown.length ? t('busesRunning', shown.length, route) : t('busesNone', route);
+  state.status = () => (!buses ? t('busesFailed') : shown.length ? t('busesRunning', shown.length, route) : t('busesNone', route));
+  showStatus();
+}
+function showStatus() {
+  $('#mapStatus').textContent = $('#buses').getAttribute('aria-pressed') === 'true' ? state.status?.() ?? '' : t('busesHidden');
 }
 
 /** relayout이 false면 지도와 목록의 비율, 스크롤을 그대로 둡니다. */
@@ -325,10 +329,25 @@ document.addEventListener('click', (event) => {
   const bus = event.target.closest('[data-bus]')?.dataset.bus;
   if (!bus) return;
   sheet.revealMap();
+  showBuses(true);
   map.followBus(bus);
 });
 // 이미 열린 메뉴를 다시 눌러도(주소가 그대로라도) 숨긴 창이 열리게 합니다.
 $('nav').addEventListener('click', (event) => { if (event.target.closest('a')) sheet.revealList(); });
+/** 지도 표시를 켜고 끄는 버튼. 선택은 기기에 저장합니다. */
+function mapToggle(name, apply) {
+  const button = $(`#${name}`);
+  const set = (on) => {
+    button.setAttribute('aria-pressed', on);
+    save(name, on);
+    apply(on);
+  };
+  button.addEventListener('click', () => set(button.getAttribute('aria-pressed') !== 'true'));
+  set(load(name, true));
+  return set;
+}
+mapToggle('zones', (on) => map.showZones(on));
+const showBuses = mapToggle('buses', (on) => { map.showBuses(on); showStatus(); });
 $('#showChurch').addEventListener('click', () => {
   sheet.revealMap();
   map.showChurch();

@@ -14,6 +14,12 @@ test('도로를 기준으로 구역이 나뉜다', () => {
   assert.deepEqual(find([42.9903, -81.2420]), [2]); // Victoria Park 동쪽
   assert.deepEqual(find([43.0096, -81.2737]), [3]); // Western University
   assert.deepEqual(find([42.9560, -81.3300]), [4]); // Byron
+  assert.deepEqual(find([42.9232, -81.2015]), [1]); // Sise Rd 동쪽
+  assert.deepEqual(find([42.9232, -81.2038]), [2]); // Sise Rd 서쪽
+  assert.deepEqual(find([42.9600, -81.2560]), [2]); // Wharncliffe Rd 동쪽
+  assert.deepEqual(find([42.9600, -81.2660]), [3]); // Wharncliffe Rd 서쪽
+  assert.deepEqual(find([42.9280, -81.2440]), [2]); // White Oak Rd 동쪽
+  assert.deepEqual(find([42.9280, -81.2550]), [3]); // White Oak Rd 서쪽
   assert.deepEqual(find([43.2, -81.2]), []);
 });
 test('모든 정류장이 정확히 한 구역에 속한다', async (context) => {
