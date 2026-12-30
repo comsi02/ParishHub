@@ -4,7 +4,8 @@
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
-      { "source": "/api/ltc/**", "function": { "functionId": "ltcApi", "region": "northamerica-northeast1" } }
+      { "source": "/api/ltc/**", "function": { "functionId": "ltcApi", "region": "northamerica-northeast1" } },
+      { "regex": "^/zones/?$", "destination": "/index.html" }
     ],
     "headers": [
       { "source": "/gtfs/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }

@@ -72,5 +72,5 @@ export function drawZones(map, options) {
   }
   map.on('moveend resize', placeLabels);
   placeLabels();
-  return { relabel: placeLabels };
+  return { relabel: placeLabels, bounds: L.latLngBounds(AREAS.flatMap(({ rings }) => rings.flat())) };
 }

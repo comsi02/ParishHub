@@ -76,6 +76,8 @@ export function createSheet({ main, handle, toggle, close, onResize }) {
     relabel,
     /** 지도에서 무언가를 보여줘야 할 때, 지도가 접혀 있으면 폅니다. */
     revealMap() { if (MOBILE.matches && current === 'list') set('half'); },
+    /** 지도만 보이게 합니다. */
+    hideList() { if (MOBILE.matches) set('map'); else setHidden(true); },
     /** 정보창에 볼 내용이 생기면 숨겨 둔 창을 다시 엽니다. */
     revealList() {
       setHidden(false);

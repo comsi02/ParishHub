@@ -1,3 +1,5 @@
+import { ZONES_PAGE } from './page.js';
+
 /** 화면 문구. 두 언어의 키는 같아야 합니다(test/i18n.test.mjs). */
 export const MESSAGES = {
   ko: {
@@ -88,6 +90,7 @@ export const MESSAGES = {
     busesLabel: '지도에 버스 표시',
     busesHidden: '버스 숨김',
     zones: '구역',
+    zonesBrand: '런던 구역 지도',
     zonesLabel: '지도에 구역 표시',
     church: '런던 한인성당',
     churchFull: '성 김대건 안드레아 한인 천주교회',
@@ -185,6 +188,7 @@ export const MESSAGES = {
     busesLabel: 'Show buses on the map',
     busesHidden: 'Buses hidden',
     zones: 'Zones',
+    zonesBrand: 'London Zone Map',
     zonesLabel: 'Show zones on the map',
     church: 'Korean Catholic Church',
     churchFull: 'St. Andrew Kim Korean Catholic Church',
@@ -198,8 +202,9 @@ export const MESSAGES = {
 
 const KEY = 'church-ltc-lang';
 
-/** 저장된 선택이 없으면 브라우저 언어를 따르고, 한국어가 아니면 영어로 보여줍니다. */
+/** 저장된 선택이 없으면 브라우저 언어를 따르고, 한국어가 아니면 영어로 보여줍니다. 성당 홈페이지용 구역 지도는 늘 한국어로 엽니다. */
 function initial() {
+  if (ZONES_PAGE) return 'ko';
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (MESSAGES[saved]) return saved;

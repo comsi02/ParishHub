@@ -149,6 +149,13 @@ export function createMap(element, { onStop, onRoute, churchPopup, schoolPopup }
     getPosition: () => ({ center: map.getCenter(), zoom: map.getZoom() }),
     setPosition({ center, zoom }) { map.setView(center, zoom, { animate: false }); },
     relabel() { zones.relabel(); church.setTooltipContent(churchName); },
+    /** 런던과 세인트토마스의 모든 구역이 보이게 맞춥니다. */
+    fitZones() {
+      map.invalidateSize({ animate: false });
+      map.options.zoomSnap = 0.1; // 한 단계씩만 맞추면 작은 틀에서 지도가 너무 작아집니다.
+      map.fitBounds(zones.bounds, { padding: [12, 12], animate: false });
+      map.options.zoomSnap = 1;
+    },
     showZones(on) { element.classList.toggle('zones-off', !on); },
     showBuses(on) {
       element.classList.toggle('buses-off', !on);

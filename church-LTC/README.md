@@ -15,6 +15,14 @@
 
 정보창은 ✕ 버튼으로 닫고 지도 위 버튼으로 다시 열 수 있습니다. 휴대폰에서는 손잡이를 끌어 지도와 목록의 비율을 바꾸거나 지도만 볼 수 있고, 홈 화면에 추가하면 앱처럼 열립니다.
 
+## 구역 지도 주소
+
+성당 홈페이지에는 https://parish-hub-ltc.web.app/zones 를 씁니다. 저장된 설정과 관계없이 늘 구역은 켜고 버스는 끈 채, 지도만 한국어로 열립니다(`src/page.js`).
+
+```html
+<iframe src="https://parish-hub-ltc.web.app/zones" title="런던 구역 지도" style="width:100%;height:600px;border:0" allow="geolocation" loading="lazy"></iframe>
+```
+
 ## 로컬 실행
 
 ```bash

@@ -5,6 +5,7 @@ import { esc, inkOn, routeName } from './format.js';
 import { getLang, setLang, t } from './i18n.js';
 import { createMap } from './map.js';
 import { delayText, distance, searchStops, upcoming } from './schedule.js';
+import { ZONES_PAGE } from './page.js';
 import { createSheet } from './sheet.js';
 import { formatClock, formatDate, serviceDate } from './time.js';
 
@@ -27,11 +28,16 @@ const map = createMap($('#map'), {
 
 const sheet = createSheet({ main: $('main'), handle: $('#sheetHandle'), toggle: $('#panelToggle'), close: $('#panelClose'), onResize: () => map.resize() });
 
+/** 구역 지도에서는 지도 표시 설정을 읽지도 저장하지도 않아, 주소가 늘 같은 모습으로 열립니다. */
+const FIXED = ZONES_PAGE ? { zones: true, buses: false, routes: [], lang: 'ko' } : {};
+
 /* ---------- 저장 (비공개 모드 등에서 막혀도 화면은 동작) ---------- */
 function load(key, fallback) {
+  if (key in FIXED) return FIXED[key];
   try { return JSON.parse(localStorage.getItem(`church-ltc-${key}`)) ?? fallback; } catch { return fallback; }
 }
 function save(key, value) {
+  if (key in FIXED) return;
   try { localStorage.setItem(`church-ltc-${key}`, JSON.stringify(value)); } catch { /* 저장 불가 */ }
 }
 const favorites = () => load('favorites', []).filter((id) => state.byId.has(id));
@@ -292,6 +298,8 @@ async function loadAlerts() {
   try { state.alerts = (await getAlerts()).alerts; } catch { /* 이전 공지를 유지 */ }
 }
 async function refreshBuses() {
+  // 홈페이지 방문자마다 보이지 않는 버스를 계속 받지 않게 합니다.
+  if (ZONES_PAGE && !busesOn()) return;
   const request = ++state.busRequest;
   let buses = null;
   try {
@@ -317,8 +325,9 @@ function renderBuses() {
   };
   showStatus();
 }
+const busesOn = () => $('#buses').getAttribute('aria-pressed') === 'true';
 function showStatus() {
-  $('#mapStatus').textContent = $('#buses').getAttribute('aria-pressed') === 'true' ? state.status?.() ?? '' : t('busesHidden');
+  $('#mapStatus').textContent = busesOn() ? state.status?.() ?? '' : ZONES_PAGE ? '' : t('busesHidden');
 }
 
 /** relayout이 false면 지도와 목록의 비율, 스크롤을 그대로 둡니다. */
@@ -350,7 +359,7 @@ async function navigate({ relayout = true } = {}) {
 function applyLanguage() {
   const root = document.documentElement;
   root.lang = getLang();
-  document.title = t('title');
+  document.title = t(ZONES_PAGE ? 'zonesBrand' : 'title');
   document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.i18nLabel)); });
   const other = getLang() === 'ko' ? 'en' : 'ko';
@@ -425,7 +434,11 @@ function mapToggle(name, apply) {
   return set;
 }
 mapToggle('zones', (on) => map.showZones(on));
-const showBuses = mapToggle('buses', (on) => { map.showBuses(on); showStatus(); });
+const showBuses = mapToggle('buses', (on) => {
+  map.showBuses(on);
+  showStatus();
+  if (on && ZONES_PAGE) refreshBuses();
+});
 $('#clearRoutes').addEventListener('click', () => setPicked([]));
 $('#showChurch').addEventListener('click', () => {
   sheet.revealMap();
@@ -448,6 +461,11 @@ $('#theme').addEventListener('click', () => {
 });
 
 async function start() {
+  if (ZONES_PAGE) {
+    $('.brand').dataset.i18n = 'zonesBrand';
+    sheet.hideList();
+    map.fitZones();
+  }
   applyLanguage();
   try {
     const [stops, routes, meta] = await Promise.all([getStops(), getRoutes(), getMeta()]);
@@ -464,7 +482,7 @@ async function start() {
   applyLanguage();
   map.setStops(state.stops);
   window.addEventListener('hashchange', () => navigate());
-  navigate();
+  navigate({ relayout: !ZONES_PAGE || location.hash.length > 2 });
   loadAlerts().then(() => state.refresh?.());
   const refreshArrivals = () => { if (!document.hidden) { state.refresh?.(); refreshStopPopup(); } };
   const refreshMap = () => { if (!document.hidden) refreshBuses(); };
