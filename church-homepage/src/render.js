@@ -1,6 +1,6 @@
 /** content/의 자료를 완성된 HTML 페이지로 만듭니다. 개발 서버와 빌드가 함께 씁니다. */
 import { readFileSync } from 'node:fs';
-import { BOARDS, LINKS, PAGES, SECTIONS, SITE } from './site.js';
+import { BOARDS, LINKS, PAGES, SEASON_PHOTOS, SECTIONS, SITE } from './site.js';
 
 const CONTENT = new URL('../content/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, CONTENT), 'utf8');
@@ -8,6 +8,10 @@ const readJson = (name) => JSON.parse(read(`${name}.json`));
 
 export const escape = (value) => String(value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SEASON_SCRIPT = readFileSync(new URL('./season.js', import.meta.url), 'utf8').replace('SETTING;', `${JSON.stringify(SITE.season)};`);
+/** 계절마다 사진이 달라지는 요소에 붙입니다. 요소 바로 뒤에 APPLY_SEASON을 두어야 합니다. */
+const seasonal = (place) => `data-photos="${escape(JSON.stringify(SEASON_PHOTOS[place]))}"`;
+const APPLY_SEASON = '<script>applySeason()</script>';
 const href = (path) => escape(encodeURI(path));
 
 const ICONS = {
@@ -66,6 +70,8 @@ function layout({ path, title, body, description = SITE.title, image = '/images/
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(full)}</title>
+  <script>
+${SEASON_SCRIPT}</script>
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${SITE.url}/${path ? `${path}/` : ''}">
   <meta property="og:title" content="${escape(full)}">
@@ -88,6 +94,12 @@ ${footer()}
 
 const heroImage = (page) => `/images/hero/${page.image ?? page.path.split('/').pop()}.webp`;
 
+function heroPhoto(page) {
+  const place = page.path.split('/').pop();
+  if (SEASON_PHOTOS[place]) return `<img ${seasonal(place)} alt="" fetchpriority="high">${APPLY_SEASON}`;
+  return `<img src="${heroImage(page)}" alt=""${page.position ? ` style="object-position:${page.position}"` : ''} fetchpriority="high">`;
+}
+
 function subpage(page, content, { path = page.path, title } = {}) {
   const heading = page.title ?? page.label;
   const classes = ['hero', page.hero && `hero-${page.hero}`, page.align && `hero-${page.align}`, page.light && 'hero-light'].filter(Boolean).join(' ');
@@ -96,7 +108,7 @@ function subpage(page, content, { path = page.path, title } = {}) {
     title: title ?? heading,
     image: heroImage(page),
     body: `<section class="${classes}">
-  <img src="${heroImage(page)}" alt=""${page.position ? ` style="object-position:${page.position}"` : ''} fetchpriority="high">
+  ${heroPhoto(page)}
   <h1>${heading}</h1>
 </section>
 <div class="page">
@@ -170,13 +182,9 @@ const period = ({ start, end }) => {
 const eventFacts = (event) => `<p>${icon('clock')}<span>${period(event)}</span></p>${event.place ? `<p>${icon('pin')}<span>${escape(event.place)}</span></p>` : ''}`;
 
 const DIVIDER = '<svg class="fan" viewBox="0 0 283.5 19.6" preserveAspectRatio="none" aria-hidden="true"><path opacity=".33" d="M0 0v18.8L141.8 4.1l141.7 14.7V0z"/><path opacity=".33" d="M0 0v12.6L141.8 4l141.7 8.6V0z"/><path opacity=".33" d="M0 0v6.4L141.8 4l141.7 2.4V0z"/><path d="M0 0v1.2L141.8 4l141.7-2.8V0z"/></svg>';
-const band = (name, shade) => `<div class="band" style="--shade:${shade};background-image:url(/images/hero/${name}.webp)">${DIVIDER}${DIVIDER}</div>`;
+const band = (shade, style, attributes = '') => `<div class="band" style="--shade:${shade};${style}" ${attributes}>${DIVIDER}${DIVIDER}</div>`;
 
 function home(data) {
-  const slides = Array.from({ length: SITE.slides }, (_, index) => {
-    const source = `/images/slides/${String(index + 1).padStart(2, '0')}.webp`;
-    return index === 0 ? `<img class="on" src="${source}" alt="" fetchpriority="high">` : `<img data-src="${source}" alt="">`;
-  }).join('');
   const cards = data.events.map((event) => `<li><a class="event" href="/event/${event.id}/">
       <div class="event-image"><img src="${event.image}" alt="" loading="lazy"><time datetime="${event.start}"><b>${Number(event.start.slice(8, 10))}</b>${Number(event.start.slice(5, 7))}월</time></div>
       <div class="event-info"><h3>${escape(event.title)}</h3>${eventFacts(event)}</div>
@@ -184,17 +192,20 @@ function home(data) {
   return layout({
     path: '',
     body: `<section class="home-hero" aria-label="성당 사진">
-  <div class="slides">${slides}</div>
+  <div class="slides" ${seasonal('slides')}></div>${APPLY_SEASON}
+  <noscript><div class="slides"><img class="on" src="/images/slides/01.webp" alt=""></div></noscript>
   <p>${SITE.name}</p>
   <h1>천주교 캐나다 런던 <span>한인 성당</span></h1>
+  <canvas class="weather" aria-hidden="true"></canvas>
+  <svg class="drift" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path opacity=".5" d="M0 60V30C200 0 380 8 600 30s420 22 600-8v38z"/><path d="M0 60V46c180-22 330-16 520 0s460 14 680-12v26z"/></svg>
 </section>
 ${read('pages/home-prayer.html')}
-${band('introduction', 0.4)}
+${band(0.4, 'background-image:url(/images/hero/introduction.webp)')}
 <section class="home-notices">
   <h2><a href="/news/notices/">notice</a></h2>
   <ul>${data.notices.slice(0, 5).map((post) => `<li><a href="/news/notices/${post.id}/">${escape(post.title)}</a></li>`).join('')}</ul>
 </section>
-${band('bulletin', 0.1)}
+${band(0.1, '', seasonal('band'))}${APPLY_SEASON}
 <section class="home-events" data-events>
   <div class="events-head"><h2>Events</h2>
     <div class="views"><button type="button" data-view="box" aria-label="카드로 보기" aria-pressed="true"><i></i></button><button type="button" data-view="list" aria-label="목록으로 보기" aria-pressed="false"><i></i></button></div>

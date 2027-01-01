@@ -297,6 +297,28 @@ body:has(.event-page) .site-header { background: var(--ink); }
   .footer-menu { display: none; }
 }
 
+/* 계절: src/season.js가 <html data-season="...">를 붙입니다. 구조는 같고 색만 다릅니다. */
+[data-season="spring"] { --paper: #fcf7f6; --ink: #2d2528; --text: #4a4144; --line: #eadcdd; --bar: 62 42 50; --glow: #f8e9ec; --foot: #edccd4; }
+[data-season="summer"] { --paper: #f3f9f8; --ink: #14292b; --text: #384b4c; --line: #cfe1de; --bar: 12 52 62; --glow: #e0f1ee; --foot: #b5dcd6; }
+[data-season="autumn"] { --paper: #fbf6ee; --ink: #2e2118; --text: #4d4036; --line: #e8dac6; --bar: 58 34 18; --glow: #f7e9d3; --foot: #eac891; }
+[data-season="winter"] { --paper: #f2f6fa; --ink: #18222f; --text: #3b4652; --line: #d3dde7; --bar: 20 32 48; --glow: #e6eef6; --foot: #c3d5e8; }
+[data-season] .site-header { background: rgb(var(--bar) / .55); }
+[data-season] .slides::after { background: linear-gradient(rgb(var(--bar) / .42), rgb(var(--bar) / .2)); }
+[data-season] .home-hero h1, [data-season] .home-hero p, [data-season] .hero h1 { text-shadow: 0 1px 3px rgb(var(--bar) / .6), 0 2px 22px rgb(var(--bar) / .75); }
+/* 봄 대표 사진의 성모상 얼굴과 손을 가리지 않도록 제목을 아래에 둡니다. */
+[data-season="spring"] .home-hero { justify-content: flex-end; padding-bottom: 92px; }
+[data-season] .prayer { background: linear-gradient(var(--paper), var(--glow) 50%, var(--paper)); }
+[data-season] .site-footer { background-image: linear-gradient(rgb(255 255 255 / .5) 0 100%), url("/images/hero/footer.webp"); background-color: var(--foot); background-blend-mode: normal, luminosity; }
+[data-season] .event, [data-season] .board-view th { background: #fffefd; }
+.weather, .drift { display: none; position: absolute; left: 0; width: 100%; pointer-events: none; }
+[data-season] .weather, [data-season] .drift { display: block; }
+.weather { top: 0; height: 100%; }
+.drift { bottom: -1px; height: 56px; fill: var(--paper); }
+@media (max-width: 600px) {
+  .drift { height: 26px; }
+  [data-season="spring"] .home-hero { padding-bottom: 54px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .slides img.on { animation: none; }

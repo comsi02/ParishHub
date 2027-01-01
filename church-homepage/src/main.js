@@ -1,3 +1,5 @@
+import { setupWeather } from './weather.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -106,5 +108,6 @@ addEventListener('scroll', () => toTop.classList.toggle('on', scrollY > 300), { 
 
 setupMenu();
 setupSlides();
+setupWeather($('.weather'), document.documentElement.dataset.season);
 $$('[data-board]').forEach(setupBoard);
 $$('[data-events]').forEach(setupEvents);

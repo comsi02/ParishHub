@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { routes } from '../src/render.js';
+import { SEASON_PHOTOS } from '../src/site.js';
 import { cleanBody, parseEvents, parsePost } from '../scripts/wordpress.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -57,5 +59,42 @@ test('행사 시각을 24시간제로 바꾼다', () => {
 test('게시판 JSON에 IP 같은 회원 정보가 없다', () => {
   for (const name of ['notices', 'bulletins', 'youth']) {
     assert.doesNotMatch(readFileSync(new URL(`content/${name}.json`, root), 'utf8'), /\*\*\.|getUserMenu/);
+  }
+});
+
+const seasonScript = readFileSync(new URL('src/season.js', root), 'utf8');
+
+/** season.js를 브라우저 없이 실행해 정해진 계절을 돌려줍니다. */
+function seasonAt(date, { setting = 'auto', search = '' } = {}) {
+  const document = { documentElement: { dataset: {} } };
+  class FixedDate extends Date { constructor() { super(date); } }
+  runInNewContext(seasonScript.replace('SETTING;', `${JSON.stringify(setting)};`),
+    { document, window: {}, location: { search }, URLSearchParams, Intl, Date: FixedDate });
+  return document.documentElement.dataset.season;
+}
+
+test('열두 달이 알맞은 계절이 된다', () => {
+  const seasons = Array.from({ length: 12 }, (_, month) => seasonAt(Date.UTC(2027, month, 15, 17)));
+  assert.deepEqual(seasons, ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter']);
+});
+
+test('계절은 런던(온타리오) 날짜로 바뀐다', () => {
+  assert.equal(seasonAt('2027-03-01T04:59:00Z'), 'winter');
+  assert.equal(seasonAt('2027-03-01T05:01:00Z'), 'spring');
+});
+
+test('계절을 고정하거나 끄거나 미리 볼 수 있다', () => {
+  const july = '2027-07-01T17:00:00Z';
+  assert.equal(seasonAt(july, { setting: 'winter' }), 'winter');
+  assert.equal(seasonAt(july, { setting: '' }), undefined);
+  assert.equal(seasonAt(july, { search: '?season=autumn' }), 'autumn');
+  assert.equal(seasonAt(july, { search: '?season=none' }), undefined);
+  assert.equal(seasonAt(july, { search: '?season=x' }), 'summer');
+});
+
+test('계절별 사진이 모두 존재한다', () => {
+  for (const [place, photos] of Object.entries(SEASON_PHOTOS)) {
+    assert.ok(photos[''], `${place}의 기본 사진`);
+    for (const photo of Object.values(photos).flat()) assert.ok(inPublic(photo.src ?? photo), photo.src ?? photo);
   }
 });

@@ -7,7 +7,44 @@ export const SITE = {
   phone: '(226) 663-8688',
   email: 'koreanmission@ymail.com',
   url: 'https://standrewkimlondon.ca',
-  slides: 12,
+  /**
+   * 계절 디자인
+   *   'auto'  날짜에 따라 자동 (봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월)
+   *   'spring' | 'summer' | 'autumn' | 'winter'  한 계절로 고정
+   *   ''      계절 장식 없음
+   */
+  season: 'auto',
+};
+
+const slide = (number) => `/images/slides/${String(number).padStart(2, '0')}.webp`;
+
+/**
+ * 계절별 사진입니다. ''는 계절 장식이 없을 때와 계절 사진을 정하지 않은 곳에 씁니다.
+ * 색은 src/styles.css의 '계절' 부분에, 꽃잎·낙엽·눈은 src/weather.js에 있습니다.
+ *   slides    첫 화면 사진들 (첫 번째가 대표 사진)
+ *   band      첫 화면 아래쪽 사진 띠
+ *   bulletin  본당 주보 페이지 머리 사진
+ */
+export const SEASON_PHOTOS = {
+  slides: {
+    '': Array.from({ length: 12 }, (_, index) => slide(index + 1)),
+    spring: [slide(3), slide(1), slide(11), slide(6), slide(13)],
+    summer: ['/images/hero/calendar.webp', slide(13), slide(1), slide(6), slide(5)],
+    autumn: [slide(12), slide(4), slide(1), slide(2), slide(6), slide(8)],
+    winter: [slide(9), slide(1), slide(10), slide(6), slide(5), slide(11)],
+  },
+  band: {
+    '': { src: '/images/hero/bulletin.webp' },
+    spring: { src: slide(13), position: 'center 22%' },
+    summer: { src: '/images/hero/area-introduction.webp', position: 'center 40%' },
+    winter: { src: slide(10), position: 'center 60%' },
+  },
+  bulletin: {
+    '': { src: '/images/hero/bulletin.webp', position: 'left top' },
+    spring: { src: slide(3), position: 'center 30%' },
+    summer: { src: slide(13), position: 'center 60%' },
+    winter: { src: slide(9), position: 'center 78%' },
+  },
 };
 
 export const LINKS = [
@@ -43,7 +80,7 @@ export const SECTIONS = [
   ] },
   { label: '본당소식', pages: [
     { path: 'news/notices', label: '공지사항', en: 'Notice', board: 'notices' },
-    { path: 'news/bulletin', label: '본당 주보', en: 'Bulletin', board: 'bulletins', heading: '주보 게시판', align: 'left', position: 'left top' },
+    { path: 'news/bulletin', label: '본당 주보', en: 'Bulletin', board: 'bulletins', heading: '주보 게시판', align: 'left' },
     { path: 'news/calendar', label: '본당 캘린더', en: 'Calendar', position: 'bottom' },
     { path: 'news/youth-notices', label: '주일학교', en: 'Youth Notice', board: 'youth' },
   ] },

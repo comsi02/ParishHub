@@ -19,11 +19,26 @@ npm test
 | 페이지 본문 (미사 시간, 단체장 명단 등) | `content/pages/<주소>.html` |
 | 공지사항, 주보, 행사 | `content/notices.json`, `bulletins.json`, `events.json` |
 | 서류양식, 주일학교 게시판 | `content/forms.json`, `youth.json` |
+| 계절 디자인과 계절별 사진 | `src/site.js`의 `season`, `SEASON_PHOTOS` |
 | 머리말, 꼬리말, 게시판 모양 | `src/render.js`, `src/styles.css` |
 
 `npm run import`는 워드프레스가 운영되는 동안 새 공지·주보·행사를 가져옵니다. `notices.json`, `bulletins.json`, `events.json`은 그때 **새로 쓰이므로**, 워드프레스를 닫기 전에는 이 세 파일을 직접 고치지 마세요.
 
 첨부파일(`public/files/`)은 git에 올리지 않습니다. 이 저장소는 공개되어 있고, 주보에 교우들의 이름이 실리기 때문입니다.
+
+## 계절 디자인
+
+색, 첫 화면 사진, 흩날리는 장식이 계절마다 바뀝니다. 방문한 날의 런던(온타리오) 달을 기준으로 하므로 다시 배포하지 않아도 넘어갑니다.
+
+| 계절 | 달 | 장식 | 대표 사진 |
+| --- | --- | --- | --- |
+| 봄 | 3~5월 | 꽃잎 | 화관을 쓴 성모상 |
+| 여름 | 6~8월 | 은은한 빛 | 푸른 하늘과 성당 |
+| 가을 | 9~11월 | 낙엽 | 단풍 든 성당 |
+| 겨울 | 12~2월 | 눈 | 눈 덮인 성당 야경 |
+
+- 미리보기: 주소 뒤에 `?season=spring`(`summer`, `autumn`, `winter`, `none`)을 붙입니다.
+- 고정하거나 끄기: `src/site.js`의 `season`을 `'winter'`처럼 쓰거나 `''`로 비웁니다.
 
 ## 기존 사이트와 다른 점
 
