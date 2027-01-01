@@ -1,0 +1,21 @@
+{
+  "name": "church-homepage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "천주교 캐나다 런던 한인 성당 홈페이지",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "import": "node scripts/import.mjs",
+    "deploy": "./deploy.sh"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^6.0.1"
+  }
+}
