@@ -18,8 +18,11 @@
     var element = document.currentScript.previousElementSibling;
     var photos = JSON.parse(element.dataset.photos);
     var photo = photos[season] || photos[''];
+    var phone = matchMedia('(max-width: 600px)').matches;
+    var small = function (kind, src) { return src.replace(/.*\//, '/images/phone/' + kind + '/'); };
     if (Array.isArray(photo)) {
-      photo.forEach(function (src, index) {
+      photo.forEach(function (full, index) {
+        var src = phone ? small('tall', full) : full;
         var image = new Image();
         image.alt = '';
         if (index === 0) {
@@ -30,10 +33,11 @@
       });
     } else if (element.tagName === 'IMG') {
       element.style.objectPosition = photo.position || '';
-      element.src = photo.src;
+      element.src = phone ? small('wide', photo.src) : photo.src;
     } else {
       element.style.backgroundPosition = photo.position || '';
-      element.style.backgroundImage = 'url("' + photo.src + '")';
+      element.style.setProperty('--photo', 'url("' + photo.src + '")');
+      element.style.setProperty('--phone', 'url("' + small('wide', photo.src) + '")');
     }
   };
 })();

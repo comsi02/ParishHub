@@ -94,4 +94,19 @@ export const SECTIONS = [
 ];
 
 export const PAGES = SECTIONS.flatMap((section) => section.pages);
+export const heroImage = (page) => `/images/hero/${page.image ?? page.path.split('/').pop()}.webp`;
+/** 첫 화면의 첫 번째 사진 띠 */
+export const INTRO_BAND = '/images/hero/introduction.webp';
+
+/** 휴대폰용으로 따로 만들 사진입니다(npm run photos). 이름은 그대로 두고 /images/phone/tall, wide에 저장합니다. */
+export const PHONE_PHOTOS = {
+  tall: [...new Set(Object.values(SEASON_PHOTOS.slides).flat())],
+  wide: [...new Set([
+    ...PAGES.map(heroImage),
+    INTRO_BAND,
+    ...[SEASON_PHOTOS.band, SEASON_PHOTOS.bulletin].flatMap((photos) => Object.values(photos).map((photo) => photo.src)),
+  ])],
+};
+export const phoneWide = (src) => src.replace(/.*\//, '/images/phone/wide/');
+
 export const BOARDS = ['notices', 'bulletins', 'forms', 'youth'];

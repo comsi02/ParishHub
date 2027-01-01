@@ -1,6 +1,6 @@
 /** content/의 자료를 완성된 HTML 페이지로 만듭니다. 개발 서버와 빌드가 함께 씁니다. */
 import { readFileSync } from 'node:fs';
-import { BOARDS, LINKS, PAGES, SEASON_PHOTOS, SECTIONS, SITE } from './site.js';
+import { BOARDS, INTRO_BAND, LINKS, PAGES, SEASON_PHOTOS, SECTIONS, SITE, heroImage, phoneWide } from './site.js';
 
 const CONTENT = new URL('../content/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, CONTENT), 'utf8');
@@ -92,12 +92,11 @@ ${footer()}
 `;
 }
 
-const heroImage = (page) => `/images/hero/${page.image ?? page.path.split('/').pop()}.webp`;
-
 function heroPhoto(page) {
   const place = page.path.split('/').pop();
   if (SEASON_PHOTOS[place]) return `<img ${seasonal(place)} alt="" fetchpriority="high">${APPLY_SEASON}`;
-  return `<img src="${heroImage(page)}" alt=""${page.position ? ` style="object-position:${page.position}"` : ''} fetchpriority="high">`;
+  const src = heroImage(page);
+  return `<picture><source media="(max-width: 600px)" srcset="${phoneWide(src)}"><img src="${src}" alt=""${page.position ? ` style="object-position:${page.position}"` : ''} fetchpriority="high"></picture>`;
 }
 
 function subpage(page, content, { path = page.path, title } = {}) {
@@ -200,7 +199,7 @@ function home(data) {
   <svg class="drift" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path opacity=".5" d="M0 60V30C200 0 380 8 600 30s420 22 600-8v38z"/><path d="M0 60V46c180-22 330-16 520 0s460 14 680-12v26z"/></svg>
 </section>
 ${read('pages/home-prayer.html')}
-${band(0.4, 'background-image:url(/images/hero/introduction.webp)')}
+${band(0.4, `--photo:url(${INTRO_BAND});--phone:url(${phoneWide(INTRO_BAND)})`)}
 <section class="home-notices">
   <h2><a href="/news/notices/">notice</a></h2>
   <ul>${data.notices.slice(0, 5).map((post) => `<li><a href="/news/notices/${post.id}/">${escape(post.title)}</a></li>`).join('')}</ul>

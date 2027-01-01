@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { routes } from '../src/render.js';
-import { SEASON_PHOTOS } from '../src/site.js';
+import { PHONE_PHOTOS, SEASON_PHOTOS } from '../src/site.js';
 import { cleanBody, parseEvents, parsePost } from '../scripts/wordpress.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -19,7 +19,7 @@ test('모든 페이지에 제목과 h1이 하나씩 있다', () => {
 
 test('내부 링크와 그림이 모두 존재한다', () => {
   for (const [path, html] of pages) {
-    for (const [, link] of html.matchAll(/(?:href|src|data-src)="(\/[^"]*)"/g)) {
+    for (const [, link] of html.matchAll(/(?:href|src|srcset|data-src)="(\/[^"]*)"/g)) {
       const target = decodeURI(link);
       // 첨부파일은 git에 없으므로 deploy.sh가 따로 확인합니다.
       if (target.startsWith('/src/') || target.startsWith('/files/')) continue;
@@ -96,5 +96,11 @@ test('계절별 사진이 모두 존재한다', () => {
   for (const [place, photos] of Object.entries(SEASON_PHOTOS)) {
     assert.ok(photos[''], `${place}의 기본 사진`);
     for (const photo of Object.values(photos).flat()) assert.ok(inPublic(photo.src ?? photo), photo.src ?? photo);
+  }
+});
+
+test('휴대폰용 사진이 모두 존재한다 (없으면 npm run photos)', () => {
+  for (const [kind, photos] of Object.entries(PHONE_PHOTOS)) {
+    for (const photo of photos) assert.ok(inPublic(`/images/phone/${kind}/${photo.split('/').pop()}`), `${kind} ${photo}`);
   }
 });

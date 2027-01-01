@@ -40,6 +40,12 @@ npm test
 - 미리보기: 주소 뒤에 `?season=spring`(`summer`, `autumn`, `winter`, `none`)을 붙입니다.
 - 고정하거나 끄기: `src/site.js`의 `season`을 `'winter'`처럼 쓰거나 `''`로 비웁니다.
 
+## 사진 바꾸기
+
+`public/images/slides/`, `public/images/hero/`에 WebP 사진을 넣은 뒤 `npm run photos`를 실행하면 휴대폰용 작은 사진(`public/images/phone/`)이 만들어집니다(`brew install webp` 필요).
+
+사진은 방문자의 브라우저에 30일 동안 저장됩니다. 배포한 뒤 사진을 바꿀 때는 같은 이름으로 덮어쓰지 말고 **새 파일 이름**을 쓰세요. 행사 포스터와 게시글 그림은 하루만 저장되므로 그대로 덮어써도 됩니다.
+
 ## 기존 사이트와 다른 점
 
 - 글쓰기·로그인(워드프레스 관리자), 조회수, 추천이 없습니다.
